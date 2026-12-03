@@ -1690,3 +1690,401 @@ first that each article has exactly one PDF file attached, so the choice
 is unambiguous. Record the address each PDF was actually downloaded from
 (`pdf_source` in `sample.csv`), so a re-run can tell an outdated file on
 disk from a current one.
+
+## Publisher XML (JATS) instead of, or next to, the PDF
+
+Most publishers also publish each article as full-text XML in the JATS
+format (Journal Article Tag Suite). In December 2026 the publisher's XML
+was added to the corpora of this repository as a second version of each
+paper: `<corpus>_xml.zip` holds the files, and `<corpus>_xml.rds` is the
+paper list metacheck read from them (`metacheck::papers_load("<corpus>_xml")`).
+The scripts are `build_xml.R` and `read_xml.R` in the root of this
+repository; `psychsci_oa/build_xml.R` shows the case where the XML was
+already downloaded for a larger corpus.
+
+### How to download the XML of a corpus, step by step
+
+This is the procedure that worked for the 19 corpora of this repository,
+the Glasgow SPN corpus (624 papers from many publishers) and the Journal
+of Sports Sciences (Taylor & Francis), in December 2026. The sections
+after this one give the evidence for each step.
+
+1. **Make the list of papers**: one row per paper with its DOI and an id
+   (`manifest.csv`, columns `doi` and `pdf_file`; the id is the PDF's file
+   name without `.pdf`; for a corpus without PDFs, fill `pdf_file` with
+   `<id>.pdf` all the same). For a whole journal, take Crossref's list by ISSN
+   (`https://api.crossref.org/journals/<ISSN>/works?filter=type:journal-article,from-pub-date:...`,
+   500 per request with `cursor=*`). Crossref's "journal article" also
+   holds items that are not papers: the Journal of Sports Sciences
+   publishes its congress abstracts as articles (15 of the first 129
+   downloaded items, with 3 corrections and 1 editorial). Leave them out
+   afterwards by the XML's own `article-type` (`research-article`,
+   `review-article` and the like are papers; `abstract`, `correction`,
+   `editorial` are not).
+2. **Test before downloading everything.** Take a few papers per source
+   and per year (3 per year worked) and download them the way the whole
+   corpus would be. Look at two things: whether the files have body text,
+   and from which year on they do. Taylor & Francis serves full-text XML
+   for the Journal of Sports Sciences from 2004 on; for all 37 sampled
+   articles of 1983-2003 it answered "not found" (404). PMC can hold
+   nearly every paper of one journal and none of another (see the next
+   section). For such a test, switch off any rule that stops a run after
+   several failures in a row: the first test of the older years stopped
+   after 10 articles because three old ones came one after another.
+3. **Get every version there is, one folder per source**:
+   `xml/pmc/<id>.xml`, `xml/publisher/<id>.xml` (and `xml/europepmc/`, which
+   is not worth it, see below). `fetch_versions.R` does this in stages,
+   from the papers' DOI prefixes:
+   ```
+   Rscript fetch_versions.R <manifest.csv> <OUT> lookup        # PMC ids (NCBI id converter)
+   Rscript fetch_versions.R <manifest.csv> <OUT> pmc           # PMC's XML (NCBI E-utilities)
+   Rscript fetch_versions.R <manifest.csv> <OUT> springer      # Springer, Nature, BMC (API key)
+   Rscript fetch_versions.R <manifest.csv> <OUT> elsevier      # Elsevier (API key, institution's network)
+   Rscript fetch_versions.R <manifest.csv> <OUT> direct        # PLOS, Frontiers, Crossref's XML links
+   Rscript fetch_versions.R <manifest.csv> <OUT> browser_list  # what needs a real browser
+   Rscript fetch_browser_list.R <OUT>/browser_list.csv <OUT>/fetch_log_browser.csv 9229 <profile folder>
+   ```
+   A stage skips the files it already has, so a stopped stage can be run
+   again. The keys go in `.Renviron` (`SPRINGER_OA_API_KEY`,
+   `ELSEVIER_API_KEY`); never put them in a script or a log.
+4. **Use a real browser for the publishers behind Cloudflare** (Wiley,
+   SAGE, Taylor & Francis, AHA, Science, PNAS, MDPI, Hindawi), on the
+   institution's network, which also gives the subscription papers.
+   `fetch_browser_list.R` starts a Chromium browser (Vivaldi, or the one
+   `BROWSER_EXE` names) with its own profile folder and a remote-debugging
+   port, opens one XML link every 15 seconds in it, and takes the answer
+   from the browser. It gives up on a website after 3 failures in a row
+   and stops at the first "too many requests" (429). Several of these
+   browsers can run at once, each with its own port and profile folder;
+   two on the same publisher (Taylor & Francis, 15 seconds each) gave no
+   problems. About 17 seconds per paper in all: 976 papers take 4.5 hours.
+5. **Check every file** before keeping it: it must be the article's XML
+   (an `<article>`, `<component>` or `<full-text-retrieval-response>`
+   element), give the paper's own DOI, and have body text. A file without
+   body text is no better than no XML. Then look for items that are not
+   papers and for author manuscripts (points 6 and 7 of the PMC section).
+6. **Mind the limits**: NCBI 3 requests a second; Springer Nature about
+   500 requests a day (see the publisher list); SAGE blocked the
+   institution's address after about 1,950 requests at 5 seconds apart,
+   so keep 15 seconds.
+7. **Read the files with metacheck 0.5.1 or later** (`read_xml.R`), which
+   reads JATS, Elsevier's and Wiley's formats.
+
+### Benefits
+
+- **Much faster to build.** When the journal deposits its articles in
+  PubMed Central (PMC), NCBI serves the XML of 20 articles per request:
+  267 Open Mind articles took 23 seconds, and 1,000 BMC Medicine articles
+  about 2 minutes, lookup included. The PDF route needs a PDF location
+  per paper, waits of at least 1 second per paper, often a way around bot
+  protection, and then GROBID.
+- **No conversion step, and no conversion errors.** The text, sections,
+  authors and references are tagged by the publisher, not guessed from
+  the page layout. Every XML file read so far gave the paper's own DOI,
+  and every paper read was valid against metacheck's paper format. From
+  the PDFs, GROBID gave a wrong DOI for 7 of the 270 Psychological Science
+  open-access papers and no title for 2; in the larger Psychological
+  Science corpus, GROBID gave another DOI than the paper's own for 54
+  papers (the DOI of a correction printed on the first page), and 18
+  papers were not valid against metacheck's paper format.
+- **Tables and references keep their structure**: rows and cells are
+  elements, and each reference has its authors, year, title and DOI in
+  their own elements.
+- **Much smaller files.** The Open Mind XML zip is 8.8 MB against 349 MB
+  for the PDFs; BMC Medicine 27 MB against 1.56 GB.
+- **No bot protection at NCBI**, only a limit of 3 requests a second
+  without an API key.
+
+### Downsides
+
+- **Not every paper has XML.** Some journals do not deposit in PMC and
+  their publishers give no XML link (Collabra, JDM and Meta-Psychology
+  had none of 20 sampled papers in PMC). Recent papers can be missing
+  because the deposit comes later (10 of the 26 Open Mind papers without
+  XML were from 2025). For some papers NCBI gives only the front matter,
+  without body text: 11 International Journal of Oral Science research
+  papers from 2009-2011, when Sichuan University published the journal
+  (PMC holds only their abstracts: `pmc-prop-has-pdf no`), 12 SCAN
+  research papers of 2018-2025 that OUP deposited as PDF only, and 7
+  Ecology and Evolution items, 6 of them "Issue Information" pages (see
+  the next point). A corpus therefore usually has fewer
+  papers in `<corpus>_xml.rds` than in `<corpus>.rds`; list the missing
+  ones and why (`xml_missing.csv`).
+- **Being in PubMed Central does not mean the text can be downloaded.**
+  For articles outside PMC's open-access subset, NCBI returns only the
+  front matter (title, authors, abstract), without a body. All 984 JSSM
+  articles found in PMC were like this: JSSM deposits only the PDF, and
+  PMC's record holds the metadata, the abstract and a link to that PDF
+  (`<self-uri content-type="pmc-pdf">`). Europe PMC lists them with
+  `isOpenAccess: "N"`, and its `fullTextXML` answered HTTP 500 after 15-30
+  seconds each. JSSM may never have made full-text XML, so it has no XML
+  version. Check a few articles' bodies
+  before downloading a whole corpus, and stop a run that only collects
+  empty records.
+- **It is not the same text as the PDF.** A tool validated on GROBID's
+  version of the PDFs will see different text in the XML version: for
+  the 270 Psychological Science open-access papers, metacheck found
+  75,163 sentences in the XML and 82,554 in GROBID's version, 491 tables
+  against 472, and 11,935 references against 11,913. Results from the
+  two versions are not interchangeable; compare them per paper (the paper
+  ids are the same in both lists).
+- **What the XML does not hold**: the figures themselves (only their
+  captions and the names of the image files), supplementary files (only
+  links to them), page numbers and the page layout. Checks of figures or
+  of anything tied to pages still need the PDF.
+- **"The same" XML differs by source.** Europe PMC rewrites PMC's XML (see
+  below), PLOS and Frontiers serve older versions of the tag set (NLM
+  Journal Publishing 3.0 and 2.3) than PMC (JATS 1.4 for the Open Mind
+  article checked), and publishers tag
+  the same things in different ways. Record where each file came from
+  (`jats_source` in the manifest).
+- **Paywalled publisher XML is slow and fragile.** SAGE's XML needs the
+  institution's network, a real browser because of Cloudflare, and 15
+  seconds between requests (5 seconds led SAGE to block the TU/e address
+  after about 1,950 requests). SAGE gave no XML for some corrigenda and
+  for a few new 2026 articles, and its XML of a retracted article holds
+  only the retraction notice, while the PDF holds the article.
+- **Licence**: an article's XML carries the same licence as its PDF; it
+  may be shared only when the article is open access.
+
+### Where to get it: PubMed Central through NCBI, not through Europe PMC
+
+How (see `build_xml.R`):
+
+1. **Check coverage first** with a sample of 20 DOIs per journal. In
+   December 2026, for 14 of the 19 corpora of this repository PMC held 18
+   or all 20 of 20 sampled papers; for JSSM 7, for Psychological Science
+   (open-access subset) 11, and for Collabra, JDM and Meta-Psychology none.
+2. **Find the PMC ids with NCBI's id converter**, 200 DOIs per request:
+   `https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?ids=<doi1>,<doi2>,...&format=json&tool=<name>`
+   (447 Journal of Cognition DOIs took 4 seconds). Europe PMC's search
+   gives the same ids, but on 2026-12-03 it took 20 seconds or more per
+   query and then failed. For papers without a DOI (JSSM before 2024),
+   list all of the journal's PMC articles with
+   `esearch.fcgi?db=pmc&term=<ISSN>[issn]&retmax=10000&retmode=json`, get
+   their titles with `esummary.fcgi?db=pmc&id=...` (200 per request), and
+   accept a match only when exactly one article has the same title after
+   removing everything but letters and digits (556 of 566 JSSM papers
+   without a DOI were found this way). In R, pass `retmax` as the text
+   `"10000"`: the number `100000` is sent as `1e+05`, which NCBI does not
+   understand, and the search returns no ids.
+3. **Download from NCBI's E-utilities**, 20 articles per request:
+   `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&tool=<name>&id=<n1>,<n2>,...`
+   (PMC numbers without the `PMC` prefix). NCBI allows 3 requests a second
+   without an API key; wait 0.4 seconds between requests.
+4. **Split the answer.** NCBI wraps the articles in `<pmc-articleset>`
+   and **does not return them in the order asked for**: match each
+   `<article>` to its paper by the PMC number among its `article-id`
+   elements, never by position (a first comparison of two "same" files
+   compared two different articles this way). Each `<article>` declares
+   its own namespaces (`xlink`, `mml`), so `as.character()` of the node from
+   `xml2`, with an XML declaration in front, is a complete document.
+5. **Check every file**: it gives the paper's own DOI in an
+   `<article-id pub-id-type="doi">` element (not merely somewhere in the
+   reference list), or, for papers without a DOI, the paper's title; and
+   it has a `<body>`.
+6. **Check for author manuscripts**, which are not the published version.
+   Look for `<article-id pub-id-type="manuscript-id">` (NIHMS... for NIH,
+   EMS... for the Europe PMC funders such as Wellcome); a search for
+   `nihms` in lower case misses them. 30 were found in the corpora here:
+   all 23 Collabra files PMC holds, 3 IJOS, 2 Journal of Cognition, 1
+   Ecology and Evolution, 1 Open Mind, from 2009 to 2026. They are not
+   recent papers waiting for the final version: they are the manuscripts
+   funders require authors to deposit, for journals that did not send
+   their own XML to PMC at the time (PMC marks them PDF-only:
+   `<self-uri content-type="pmc-pdf">`, with the text converted by NIHMS).
+   Their text was close to the PDF's in length.
+7. **Check what kind of item each file is.** Journals deposit items that
+   are not papers, and PMC serves them like papers: 32 Ecology and
+   Evolution items were "Issue Information" pages or reviewer lists
+   (title "Issue Information", `article-type="other"`), and 1 i-Perception
+   item a reviewer list. They had 9 words of body text in PMC, or none.
+   Look at `article-type`, the `subj-group-type="heading"` subject and the
+   title, and compare the XML's word count with the PDF's: of 12,248
+   papers, the ratio XML/PDF had a median of 0.96, and the outliers were
+   these items, corrigenda, and PDFs GROBID read badly (5 Journal of
+   Cognition papers where GROBID got under 1,000 words of a 6,000-15,000
+   word paper).
+
+**Why not Europe PMC's `fullTextXML` service**, although it serves the same
+articles: on 2026-12-03 it took 15 seconds or more per article and
+answered some requests with HTTP 500. And it rewrites the XML: it moves
+the keywords, the data availability statement and the reference list into
+sections of their own ("Keywords", "Associated Data", "REFERENCES") and
+splits display equations out of the sentences around them. metacheck read
+an Open Mind article from Europe PMC as 45 sections and 541 sentences, and
+the same article from NCBI as 42 sections and 528 sentences, as the
+publisher deposited it. It also loses tagging that metacheck uses: for 10
+Open Mind articles, metacheck found 4 funders and 4 ORCIDs in Europe
+PMC's version against 15 funders and 10 ORCIDs in NCBI's.
+
+**Europe PMC did not rescue any paper.** It served "full text" for 9
+Ecology and Evolution items for which NCBI gave no body, and these looked
+like rescued articles until they were read: all 9 were "Issue
+Information" pages with a 9-word body. A body element is not enough to
+call a file a paper (see point 7 above).
+
+**Which source is more complete? It depends on the publisher, and no
+single source has everything.** On 2026-12-03, 1,502 papers were read with
+metacheck from two sources each (PMC from NCBI against the publisher's own
+XML: PLOS 300, Frontiers 200, eLife 200, Journal of Cognition 444,
+i-Perception 99, Ecology and Evolution 97, Psychological Science 146; PMC
+against Europe PMC: 16). Counted over the papers:
+
+- *PMC adds DOIs to the reference lists*: it had more reference DOIs in
+  50-90% of the papers of every publisher (Ecology and Evolution 4,022
+  against Wiley's 2,132; i-Perception 2,875 against SAGE's 1,397).
+- *Frontiers' own XML lacks the funding tags*: 85 funders in PMC's
+  version of 200 papers, 4 in Frontiers'.
+- *eLife's XML from its Crossref link has less text* than PMC's version
+  in 183 of 200 papers.
+- *Ubiquity Press's XML (Journal of Cognition) is a proof*, not the final
+  version: the link is `/files/submission/proof/`, 3 of 444 article
+  numbers differ from the final ones (Crossref agrees with PMC), and it
+  has fewer funding statements (248 against 308) and data availability
+  statements (19 against 41).
+- *Wiley's own XML has more funding information*: 240 funders and 84
+  funder DOIs in 97 Ecology and Evolution papers, against 163 and 43 in
+  PMC's version.
+- *SAGE's own XML gives the statements metacheck can recognise*: open
+  practices in 140 of 146 Psychological Science papers against 45, data
+  availability 140 against 119, AI use and ethics 33 against 0. The text
+  is in PMC's version too, but PMC turns SAGE's footnote titles into a
+  bold first word, which metacheck did not recognise (metacheck issue
+  #745). PMC's version has the supplements (192 against 33).
+- *Europe PMC loses information* in all 16 papers compared: funders,
+  ORCIDs, conflict-of-interest statements, received and accepted dates.
+- *The publisher versions seemed to have 1-4% more words* than PMC's in
+  nearly every PLOS, Frontiers and SAGE paper. The body text was the same;
+  metacheck joined the parts of PMC's references without spaces
+  ("RhimAD", metacheck issue #744). Check a difference in the text before
+  you believe it.
+- *metacheck found the licence link* in only about 40% of PMC files and in
+  no SAGE file, because it missed `<ali:license_ref>` (metacheck issue
+  #743).
+
+So keep every version that can be had, one folder per source
+(`xml/pmc/`, `xml/publisher/`, `xml/europepmc/`), and decide later how to
+combine them; never keep a file without body text, which is no better
+than no XML.
+
+**The publishers' own XML** (tested on 2026-12-03 from the TU/e network):
+
+- *PLOS*: `https://journals.plos.org/<site>/article/file?id=<DOI>&type=manuscript`
+  (`plosone`, `plosbiology`, `plosmedicine`, `ploscompbiol`, ...), a plain
+  request.
+- *Frontiers*: `https://www.frontiersin.org/journals/<journal>/articles/<DOI>/xml/nlm`.
+  The older link without the journal's name gives 404 except for some
+  psychology articles; follow the DOI (`https://doi.org/<DOI>` leads to
+  `.../journals/<journal>/articles/<DOI>/full`) and replace `/full` with
+  `/xml/nlm`.
+- *Springer, Nature, BMC*: the Springer Nature Open Access API,
+  `https://api.springernature.com/openaccess/jats?q=doi:<DOI>&api_key=<key>`
+  (free key from dev.springernature.com; the "Open Access API" key, not
+  the "Meta API" key). It answers for open-access articles only (183 of
+  205 Glasgow papers; none of the subscription ones). The article is
+  inside `<response><records>`: take `//records/article`. **The key
+  allows about 500 requests a day**: after that every request gets HTTP
+  429 ("You have exceeded your API request limit"), and the answer's
+  `retry-after` header gives the seconds until midnight UTC, when the
+  count starts again. Stop at the first answer that is not 200, or the
+  papers after it are wrongly recorded as not open access. 3,466 BMC and
+  Nature Communications papers therefore take a week at one DOI per
+  request.
+- *Elsevier*: the article retrieval API,
+  `https://api.elsevier.com/content/article/doi/<DOI>` with headers
+  `X-ELS-APIKey: <key>` and `Accept: text/xml` (key from
+  dev.elsevier.com). From the TU/e network it gave the full text of open
+  and subscription articles alike (233 of 233 Glasgow papers). The XML is
+  Elsevier's own format (`<full-text-retrieval-response>`, `ce:` and `sb:`
+  elements), which metacheck 0.5.1 reads as it comes. Its reference
+  lists rarely hold DOIs.
+- *Publishers on Atypon's platform* serve `https://<host>/doi/full-xml/<DOI>`:
+  Wiley (`onlinelibrary.wiley.com`, and `physoc.onlinelibrary.wiley.com`
+  for The Journal of Physiology; Wiley's own format, `<component>`),
+  SAGE (`journals.sagepub.com`, JATS), Taylor & Francis
+  (`www.tandfonline.com`, JATS with body, funding and references; also
+  for subscription articles from the TU/e network; from 2004 on for the
+  Journal of Sports Sciences), the American Heart Association
+  (`www.ahajournals.org`), Science (`www.science.org`) and PNAS
+  (`www.pnas.org`). All are behind Cloudflare: use a real browser on the
+  institution's network, one page every 15 seconds. Results in December
+  2026: Glasgow 118 Wiley, 60 SAGE, 26 Taylor & Francis, 23 AHA, 7
+  Science, 6 PNAS, 1 physoc; i-Perception 395 of 397 SAGE (2 refused,
+  403); Journal of Sports Sciences 365 of 365 at the time of writing.
+  Science failed for 3 of 10: twice the browser got only Cloudflare's
+  check page (6,268 characters) and once an empty answer; a second pass
+  later is worth it.
+- *MDPI* (`citation_xml_url` in the article page: the page's address
+  followed by `/xml`) sends the XML as a file to download, not as a page.
+  In a browser that asks where to save it, the run waits for a person.
+  `fetch_browser_list.R` writes the download settings into its browser
+  profile before the browser starts (Chromium's
+  `download.prompt_for_download = false` and `download.default_directory`,
+  and Vivaldi's own `vivaldi.downloads.start_automatically = true`, without
+  which Vivaldi still asked), then takes the saved file from that folder.
+  Start the browser on the publisher's home page, not on an XML link:
+  starting it on a download link left the connection hanging. 23 of 23
+  Glasgow MDPI papers worked this way.
+- *Hindawi*: its Crossref XML link refuses a plain request (403) and works
+  in the browser (2 of 2). *PeerJ*: refused also in the browser (400).
+- *Royal Society*: no route. Its journals moved to the Silverchair
+  platform: the `/doi/full-xml/` links that Crossref still holds give
+  "not found" (404), and the `article-xml` link in the article page's
+  metadata returns the article's web page instead of XML (1 article
+  tested, December 2026). PMC has the open-access articles.
+- *eLife*: its Crossref link (`cdn.elifesciences.org`), a plain request.
+- *Ubiquity Press*: the article page links a proof XML (see above); PMC's
+  version is the final one.
+- *No XML for readers*: Oxford University Press names an `article-xml`
+  link in the article page's metadata, but refuses it ("403 - Access is
+  denied") even in a browser on the TU/e network; MIT Press, UC Press
+  (Collabra) and nature.com's article pages link no XML.
+- *Others*: some publishers register an XML link with Crossref (`link[]`
+  with `content-type` `application/xml` or `text/xml`). Of the Glasgow
+  papers, eLife's 16 had a link that worked; OUP, J Neurosci, IEEE, BMJ,
+  MIT Press, Cambridge, Wolters Kluwer and the preprint servers
+  registered none.
+
+### Adding the XML to a corpus that is already released
+
+- **Add a second paper list; do not replace `<corpus>.rds`.**
+  `metacheck::papers_load()` finds any `.rds` asset of the repository's
+  releases by its file name, so uploading `<corpus>_xml.rds` to the
+  corpus's release makes `papers_load("<corpus>_xml")` work without a
+  change to metacheck. Replacing `<corpus>.rds` would change what existing
+  users get, and anyone with a saved copy keeps the old version until
+  they load with `overwrite = TRUE`, without noticing.
+- **Name the XML files like the PDFs** (`<corpus>.<id>.xml`), so metacheck
+  gives the papers the same ids in both lists, and the two versions of a
+  paper can be compared directly.
+- **Read the XML with metacheck 0.5.1 or later**; older versions cannot
+  read publisher XML, and the README should say that loading the XML list
+  needs it too.
+- **Add columns to `manifest.csv` without rewriting the rest.** Reading
+  and writing the manifest with `read.csv()`/`write.csv()` changed it in
+  three ways at once: `article_id` was read as a number and lost its
+  leading zero (`0956797614527830` became `956797614527830`, and the new
+  file names with it), the quoting of logical columns changed, and on
+  Windows the line endings became `\r\n`. Read every column as text
+  (`colClasses = "character"`), or, better, append the new values to the
+  end of each record of the file's text; a record can span several lines
+  when a title holds a line break (3 titles in the Psychological Science
+  open-access manifest).
+- **Missing values can be the text `NA`.** The JSSM manifest writes a
+  missing DOI as `NA`; read it with `na.strings = c("", "NA")`, or the
+  script sends `na` to the id converter as a DOI.
+- **The XML can expose duplicates in a corpus.** In JSSM, two papers
+  (`jssm.2022104`, with its DOI, and `jssm.v21p103`, without one) are the
+  same article; both matched the same PMC id.
+- **Do not edit an R script while `Rscript` is running it.** `Rscript`
+  reads the file one expression at a time as it runs, so an edit shifts
+  what it reads next: a run of `build_xml.R` stopped with "unexpected
+  string constant" in code that was correct, right after the script was
+  edited for another corpus. Edit a copy, or wait until the run is over.
+- **Stopping a background shell loop does not stop the program it
+  started.** Stopping the loop that ran `Rscript build_xml.R` for one
+  corpus after another left the shells and the running `Rscript` alive,
+  and the loop went on to the next corpus. After stopping, list the
+  processes by their command line (`Get-CimInstance Win32_Process` on
+  Windows) and end the leftovers.
