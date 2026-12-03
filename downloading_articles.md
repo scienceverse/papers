@@ -1702,6 +1702,37 @@ The scripts are `build_xml.R` and `read_xml.R` in the root of this
 repository; `psychsci_oa/build_xml.R` shows the case where the XML was
 already downloaded for a larger corpus.
 
+### Where the XML of a paper can be found
+
+The same article can be available as XML from up to three places, and
+none of them has every article:
+
+| Source | What it is | How to get it | Which papers |
+|---|---|---|---|
+| **PubMed Central (PMC)**, from NCBI | The XML the publisher deposited in PMC, in JATS, sometimes with PMC's additions (DOIs in the reference lists) | NCBI's id converter for the PMC id, then NCBI's E-utilities, 20 articles per request; no key, no browser | Open-access papers of journals that deposit their full text; for papers outside PMC's open-access subset only the front matter (no body) |
+| **The publisher's own XML** | The publisher's version, in JATS or in the publisher's own format (Elsevier, Wiley) | Differs per publisher: a plain web request (PLOS, Frontiers, eLife), an API with a free key (Springer Nature, Elsevier), or a real browser on the institution's network (Wiley, SAGE, Taylor & Francis and other publishers on the Atypon platform; MDPI) | Also subscription papers when the institution has access (Elsevier, Taylor & Francis, Wiley, SAGE); some publishers give none (Oxford University Press, MIT Press, nature.com pages, Royal Society since its platform move) |
+| **Europe PMC** | PMC's XML, rewritten by Europe PMC | `fullTextXML` service | The same papers as PMC; slower, and it loses information, so not worth downloading |
+
+**How it works per publisher** (tested in December 2026 from the TU/e
+network; the exact addresses and the evidence are under "The publishers'
+own XML" below; the stage is that of `fetch_versions.R`):
+
+| Publisher (DOI prefix) | Where the XML is | How to download it | Which articles | Watch out for |
+|---|---|---|---|---|
+| PLOS (10.1371) | `journals.plos.org/<site>/article/file?id=<DOI>&type=manuscript` | Plain request (stage `direct`) | All (open access) | An older tag set (NLM 3.0); PMC's version adds reference DOIs |
+| Frontiers (10.3389) | `.../journals/<journal>/articles/<DOI>/xml/nlm` | Plain request; find `<journal>` by following `https://doi.org/<DOI>` (stage `direct`) | All (open access) | No funding tags in Frontiers' own XML: take them from PMC's version |
+| eLife (10.7554) | The XML link eLife registers with Crossref (`cdn.elifesciences.org`) | Plain request (stage `direct`) | All (open access) | Less text than PMC's version in 183 of 200 papers |
+| Springer, Nature, BMC (10.1007, 10.1038, 10.1186, 10.3758, 10.1057) | Springer Nature Open Access API | Request with a free key (stage `springer`) | Open-access articles only | About 500 requests a day; starts again at midnight UTC |
+| Elsevier (10.1016) | Elsevier's article API | Request with a free key, from the institution's network (stage `elsevier`) | Open and subscription articles | Elsevier's own format; few DOIs in the reference lists |
+| Wiley (10.1002, 10.1111, 10.1113) | `onlinelibrary.wiley.com/doi/full-xml/<DOI>` | Real browser, 15 s apart (stage `browser_list`, then `fetch_browser_list.R`) | Open and subscription articles | Wiley's own format; more funders than PMC's version |
+| SAGE (10.1177) | `journals.sagepub.com/doi/full-xml/<DOI>` | Real browser, 15 s apart | Open and subscription articles | Blocked the TU/e address at 5 s apart; a retracted article's XML holds only the notice |
+| Taylor & Francis (10.1080) | `www.tandfonline.com/doi/full-xml/<DOI>` | Real browser, 15 s apart | Open and subscription articles | Journal of Sports Sciences: full text from 2004, nothing before |
+| AHA (10.1161), Science (10.1126), PNAS (10.1073) | `<host>/doi/full-xml/<DOI>` | Real browser, 15 s apart | Open and subscription articles | Science sometimes returns Cloudflare's check page: try those again later |
+| MDPI (10.3390) | The article page's address followed by `/xml` | Real browser that saves downloads without asking | All (open access) | Comes as a file to save, not as a page |
+| Hindawi | The XML link it registers with Crossref | Real browser | All (open access) | Refuses a plain request (403) |
+| Ubiquity Press (e.g. Journal of Cognition, 10.5334) | Linked from the article page | Plain request | All (open access) | It is a proof, not the final version: prefer PMC's |
+| Oxford University Press, MIT Press, UC Press (Collabra), Royal Society, PeerJ, nature.com pages | None that works | - | - | OUP and PeerJ refuse their XML links, even in a browser; the Royal Society's links stopped working after its platform move; use PMC |
+
 ### How to download the XML of a corpus, step by step
 
 This is the procedure that worked for the 19 corpora of this repository,
@@ -1769,6 +1800,44 @@ after this one give the evidence for each step.
    so keep 15 seconds.
 7. **Read the files with metacheck 0.5.1 or later** (`read_xml.R`), which
    reads JATS, Elsevier's and Wiley's formats.
+
+### One paper, several XML versions
+
+When a paper is in PMC and its publisher also serves XML, there are two
+(or, with Europe PMC, three) XML versions of the same paper. They are
+not copies of each other: the body text is usually the same, but what is
+tagged around it differs, and each source has things the other lacks. In
+1,502 papers read from two sources (details under "Which source is more
+complete?" below):
+
+- PMC's version had more DOIs in the reference lists, for every
+  publisher, and the supplementary files; for Frontiers it also had the
+  funding tags (85 funders in 200 papers, against 4 in Frontiers' own
+  XML), and for eLife more text.
+- The publisher's version had more funding information for Wiley (240
+  funders against 163 in 97 papers), and SAGE's tagging of its
+  statements (open practices, data availability, AI use, ethics), which
+  metacheck recognises in SAGE's version but not in PMC's. Ubiquity Press
+  (Journal of Cognition), however, links a proof, not the final version.
+- Europe PMC's version lost information in every paper compared.
+
+So no single version is "the" XML of a paper, and picking one throws
+information away. What this repository does for now:
+
+- **Keep every version, one folder per source**, and never a file
+  without body text.
+- **Release them as separate paper lists next to each other**:
+  `<corpus>_xml.rds` and `<corpus>_xml.zip` hold the PMC version (or the
+  publisher's, for papers PMC lacks; the manifest's `jats_source` says
+  which), and `<corpus>_xml_publisher.rds` and
+  `<corpus>_xml_publisher.zip` hold the publisher's own version. The paper
+  ids are the same in all lists, including the PDF list `<corpus>.rds`,
+  so the versions of a paper can be put side by side.
+- **Combining them is left to metacheck**: the plan is that metacheck
+  reads several versions of one paper and fills what one version lacks
+  from another (for example the reference DOIs from PMC and the funders
+  from the publisher). Until it does, choose the version per check, and
+  say which one you used.
 
 ### Benefits
 
