@@ -1,0 +1,40 @@
+{
+  "@context": "http://dublincore.org/documents/dcmi-terms/",
+  "@type": "Dataset",
+  "dc:title": "Psychological Science - Open-Access Subset Corpus (2014-2026)",
+  "dc:creator": "Lakens, Daniel",
+  "dc:subject": [
+    "psychology",
+    "open access",
+    "natural language processing",
+    "AI validation",
+    "text mining"
+  ],
+  "dc:description": "A corpus of 1937 articles published in Psychological Science",
+  "dc:publisher": "scienceverse/papers (GitHub)",
+  "dc:date": "2026-0607-09",
+  "dc:type": "Dataset",
+  "dc:format": [
+    "application/pdf",
+    "application/x-r-rds",
+    "text/xml"
+  ],
+  "dc:identifier": "https://github.com/scienceverse/papers_copyright/tree/main/psychsci",
+  "dc:source": "Psychological Science, ISSN 0956-7976 (print), 1467-9280 (electronic), https://journals.sagepub.com/home/pss",
+  "dc:language": "en",
+  "dc:relation": [
+    "https://journals.sagepub.com/home/pss",
+    "https://github.com/scienceverse/metacheck"
+  ],
+  "dc:coverage": "2014-01-01/2026-07-09",
+  "dc:rights": "copyrighted",
+  "dc:provenance": {
+    "pdf_source": "Downloaded from publishers website",
+    "conversion_tool": "GROBID 0.8.2",
+    "conversion_endpoint": "https://grobid.hti.ieis.tue.nl",
+    "paperlist_tool": "metacheck::grobid_to_bibr()",
+    "doi_matching": "Verified against CrossRef DOI",
+    "sampling": "All pdfs downloaded from the publisher",
+    "conversion_date": "2026-07-09"
+  }
+}
