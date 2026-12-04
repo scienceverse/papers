@@ -15,6 +15,9 @@ A stratified sample of 496 articles published in *i-Perception* between
 | `iperc_xml.zip` | The publisher's full-text XML (JATS), `iperc.<id>.xml` (496 files, GitHub Release asset) |
 | `iperc_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `iperc_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `iperc_xml_publisher.zip` | The publisher's own version of the XML, `iperc.<id>.xml` (494 files, GitHub Release asset) |
+| `iperc_xml_publisher.rds` | metacheck paperlist read from the publisher's own version (GitHub Release asset) |
+| `iperc_xml_publisher_read.csv` | One row per file of the publisher's own version: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -96,6 +99,8 @@ Every paper has XML.
 
 The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `iperc_xml.rds`: all 496 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `iperc.rds`. Reading `iperc_xml.rds` needs metacheck 0.5.1 or later.
 
+**The publisher's own version.** Next to it, `iperc_xml_publisher.zip` holds the XML of 494 of the 496 papers as the publisher itself serves it, from SAGE's website (`journals.sagepub.com/doi/full-xml/<DOI>`, downloaded with a real browser), and `iperc_xml_publisher.rds` is the paper list metacheck 0.5.1.6 read from these files (all 494 valid against metacheck's paper format; `iperc_xml_publisher_read.csv` has one row per file). The paper ids are the same as in `iperc_xml.rds`, so the two versions of a paper can be put side by side. SAGE tags its statements (open practices, data availability, AI use, ethics), which metacheck recognises in SAGE's version but not in PMC's; PMC's version has more DOIs in the reference lists. No version has everything: see "One paper, several XML versions" in `downloading_articles.md`.
+
 ```
 Rscript build_xml.R iperc --out <folder>
 Rscript read_xml.R --manifest <folder>/iperc/read_manifest.csv --xml <folder>/iperc/jats --out <folder>/iperc --name iperc_xml
@@ -106,4 +111,5 @@ Rscript read_xml.R --manifest <folder>/iperc/read_manifest.csv --xml <folder>/ip
 ```r
 papers <- metacheck::papers_load('iperc')          # read from GROBID's conversion of the PDFs
 papers_xml <- metacheck::papers_load('iperc_xml')  # read from the publisher's XML
+papers_pub <- metacheck::papers_load('iperc_xml_publisher')  # the publisher's own XML
 ```

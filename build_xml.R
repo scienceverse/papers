@@ -7,8 +7,9 @@
 #      or, for papers without a DOI, by title among the journal's articles in
 #      PubMed Central (found by the journal's ISSN).
 #   2. otherwise the publisher's website, where the publisher gives an XML
-#      link: a known address (PLOS, Frontiers; see FALLBACK below) or the link
-#      registered with Crossref; last, Europe PMC's version of the PMC XML.
+#      link: a known address (PLOS, Frontiers; see FALLBACK below), the link
+#      registered with Crossref, or the link on the article page (Ubiquity
+#      Press; see PAGE_XML below); last, Europe PMC's version of the PMC XML.
 # Each file is kept only when it is JATS, gives the paper's DOI (or, for papers
 # without a DOI, the paper's title) and has a body.
 #
@@ -60,6 +61,14 @@ FALLBACK <- list(
   plosbio   = "https://journals.plos.org/plosbiology/article/file?id=%s&type=manuscript",
   plosmed   = "https://journals.plos.org/plosmedicine/article/file?id=%s&type=manuscript",
   frontiers = "https://www.frontiersin.org/journals/psychology/articles/%s/xml/nlm"
+)
+
+# Publishers whose article page (where the DOI leads) links the XML, for papers
+# that neither PubMed Central nor Crossref has: the pattern of that link.
+# Ubiquity Press (Journal of Cognition) links a proof, not the final version
+# (see downloading_articles.md), so it is used only when PMC lacks the paper.
+PAGE_XML <- list(
+  joc = 'href="([^"]+/files/[^"]+[.]xml)"'
 )
 
 dir.create(JATS_DIR, showWarnings = FALSE, recursive = TRUE)
@@ -177,6 +186,17 @@ crossref_xml_link <- function(doi) {
   if (length(l)) l[[1]]$URL else NA_character_
 }
 
+page_xml_link <- function(doi, pattern) {
+  r <- tryCatch(GET(paste0("https://doi.org/", doi), UA, timeout(120)), error = function(e) NULL)
+  if (is.null(r) || status_code(r) != 200) return(NA_character_)
+  html <- content(r, "text", encoding = "UTF-8")
+  m <- regmatches(html, regexec(pattern, html))[[1]]
+  if (length(m) < 2) return(NA_character_)
+  link <- m[2]
+  if (startsWith(link, "/")) link <- paste0(sub("^(https?://[^/]+).*$", "\\1", r$url), link)
+  link
+}
+
 save_xml <- function(raw, file) {
   writeBin(raw, paste0(file, ".part"))
   file.rename(paste0(file, ".part"), file)
@@ -237,11 +257,16 @@ if ("fetch" %in% STAGE) {
     urls <- c(
       publisher = if (!is.null(FALLBACK[[CORPUS]]) && !is.na(papers$doi[k])) sprintf(FALLBACK[[CORPUS]], papers$doi[k]) else NA,
       crossref = NA,
+      page = NA,
       europepmc = if (!is.na(papers$pmcid[k])) paste0(EPMC, papers$pmcid[k], "/fullTextXML") else NA)
     for (src in names(urls)) {
       if (src == "crossref") {
         if (is.na(papers$doi[k])) next
         urls[src] <- crossref_xml_link(papers$doi[k])
+      }
+      if (src == "page") {
+        if (is.null(PAGE_XML[[CORPUS]]) || is.na(papers$doi[k])) next
+        urls[src] <- page_xml_link(papers$doi[k], PAGE_XML[[CORPUS]])
       }
       if (is.na(urls[src])) next
       res <- fetch_one(urls[src])

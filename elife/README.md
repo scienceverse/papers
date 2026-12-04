@@ -15,6 +15,9 @@ and 2026, assembled for validation of AI and text-mining tools.
 | `elife_xml.zip` | The publisher's full-text XML (JATS), `elife.<id>.xml` (1,000 files, GitHub Release asset) |
 | `elife_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `elife_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `elife_xml_publisher.zip` | The publisher's own version of the XML, `elife.<id>.xml` (1000 files, GitHub Release asset) |
+| `elife_xml_publisher.rds` | metacheck paperlist read from the publisher's own version (GitHub Release asset) |
+| `elife_xml_publisher_read.csv` | One row per file of the publisher's own version: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -91,6 +94,8 @@ Every paper has XML.
 
 The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `elife_xml.rds`: all 1,000 files were read, and all are valid against metacheck's paper format. For 151 papers, eLife's reviewed preprints, metacheck reports the article's DOI without the version (`10.7554/eLife.88799`), while the manifest gives the version DOI (`10.7554/elife.88799.3`); the XML holds both. The paper ids are the same as in `elife.rds`. Reading `elife_xml.rds` needs metacheck 0.5.1 or later.
 
+**The publisher's own version.** Next to it, `elife_xml_publisher.zip` holds the XML of all 1000 papers as the publisher itself serves it, from the XML link eLife registers with Crossref (`cdn.elifesciences.org`), and `elife_xml_publisher.rds` is the paper list metacheck 0.5.1.6 read from these files (all 1000 valid against metacheck's paper format; `elife_xml_publisher_read.csv` has one row per file). The paper ids are the same as in `elife_xml.rds`, so the two versions of a paper can be put side by side. eLife's own XML has less text than PMC's version in most papers (183 of 200 compared). No version has everything: see "One paper, several XML versions" in `downloading_articles.md`.
+
 ```
 Rscript build_xml.R elife --out <folder>
 Rscript read_xml.R --manifest <folder>/elife/read_manifest.csv --xml <folder>/elife/jats --out <folder>/elife --name elife_xml
@@ -101,4 +106,5 @@ Rscript read_xml.R --manifest <folder>/elife/read_manifest.csv --xml <folder>/el
 ```r
 papers <- metacheck::papers_load('elife')          # read from GROBID's conversion of the PDFs
 papers_xml <- metacheck::papers_load('elife_xml')  # read from the publisher's XML
+papers_pub <- metacheck::papers_load('elife_xml_publisher')  # the publisher's own XML
 ```

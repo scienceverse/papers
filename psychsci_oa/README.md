@@ -18,6 +18,7 @@ assembled for validation of AI and text-mining tools.
 | `psychsci_oa_xml.zip` | SAGE's full-text XML (JATS), `psychsci_oa.<id>.xml` (270 files, GitHub Release asset) |
 | `psychsci_oa_xml.rds` | metacheck paperlist read from SAGE's XML (GitHub Release asset) |
 | `psychsci_oa_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `psychsci_oa_xml_publisher.zip`, `psychsci_oa_xml_publisher.rds`, `psychsci_oa_xml_publisher_read.csv` | The same 270 SAGE files and their paper list, under the name the other corpora use for the publisher's own version (GitHub Release assets) |
 
 ## Coverage
 
@@ -79,6 +80,8 @@ and all have their own DOI. The paper ids are the same as in
 list as SAGE published them, which the conversion of the PDF can lose.
 Reading `psychsci_oa_xml.rds` needs metacheck 0.5.1 or later.
 
+The release also holds `psychsci_oa_xml_publisher.zip`, `.rds` and `_read.csv`. In other corpora these hold the publisher's own version next to PubMed Central's; here `psychsci_oa_xml.zip` is already SAGE's own version, and the files of `psychsci_oa_xml_publisher.zip` are the same 270 files, byte for byte (checked 2026-12-04).
+
 ## Known gaps and data-quality notes
 
 - **Year distribution is uneven and skewed recent**: this corpus is *not*
@@ -111,4 +114,5 @@ Reading `psychsci_oa_xml.rds` needs metacheck 0.5.1 or later.
 ```r
 papers <- metacheck::papers_load('psychsci_oa')          # read from GROBID's conversion of the PDFs
 papers_xml <- metacheck::papers_load('psychsci_oa_xml')  # read from SAGE's XML
+# 'psychsci_oa_xml_publisher' holds the same files as 'psychsci_oa_xml'
 ```

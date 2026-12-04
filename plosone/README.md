@@ -16,6 +16,9 @@ text-mining tools.
 | `plosone_xml.zip` | The publisher's full-text XML (JATS), `plosone.<id>.xml` (1,000 files, GitHub Release asset) |
 | `plosone_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `plosone_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `plosone_xml_publisher.zip` | The publisher's own version of the XML, `plosone.<id>.xml` (1000 files, GitHub Release asset) |
+| `plosone_xml_publisher.rds` | metacheck paperlist read from the publisher's own version (GitHub Release asset) |
+| `plosone_xml_publisher_read.csv` | One row per file of the publisher's own version: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -77,6 +80,8 @@ Every paper has XML.
 
 The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `plosone_xml.rds`: all 1,000 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `plosone.rds`. Reading `plosone_xml.rds` needs metacheck 0.5.1 or later.
 
+**The publisher's own version.** Next to it, `plosone_xml_publisher.zip` holds the XML of all 1000 papers as the publisher itself serves it, from PLOS's website (`journals.plos.org/.../article/file?id=<DOI>&type=manuscript`), and `plosone_xml_publisher.rds` is the paper list metacheck 0.5.1.6 read from these files (all 1000 valid against metacheck's paper format; `plosone_xml_publisher_read.csv` has one row per file). The paper ids are the same as in `plosone_xml.rds`, so the two versions of a paper can be put side by side. PLOS's own XML uses an older tag set (NLM 3.0); PMC's version adds DOIs to the reference lists. No version has everything: see "One paper, several XML versions" in `downloading_articles.md`.
+
 ```
 Rscript build_xml.R plosone --out <folder>
 Rscript read_xml.R --manifest <folder>/plosone/read_manifest.csv --xml <folder>/plosone/jats --out <folder>/plosone --name plosone_xml
@@ -87,4 +92,5 @@ Rscript read_xml.R --manifest <folder>/plosone/read_manifest.csv --xml <folder>/
 ```r
 papers <- metacheck::papers_load('plosone')          # read from GROBID's conversion of the PDFs
 papers_xml <- metacheck::papers_load('plosone_xml')  # read from the publisher's XML
+papers_pub <- metacheck::papers_load('plosone_xml_publisher')  # the publisher's own XML
 ```

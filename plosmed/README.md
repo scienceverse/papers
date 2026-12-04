@@ -16,6 +16,9 @@ text-mining tools.
 | `plosmed_xml.zip` | The publisher's full-text XML (JATS), `plosmed.<id>.xml` (1,000 files, GitHub Release asset) |
 | `plosmed_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `plosmed_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `plosmed_xml_publisher.zip` | The publisher's own version of the XML, `plosmed.<id>.xml` (1000 files, GitHub Release asset) |
+| `plosmed_xml_publisher.rds` | metacheck paperlist read from the publisher's own version (GitHub Release asset) |
+| `plosmed_xml_publisher_read.csv` | One row per file of the publisher's own version: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -67,6 +70,8 @@ Every paper has XML.
 
 The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `plosmed_xml.rds`: all 1,000 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `plosmed.rds`. Reading `plosmed_xml.rds` needs metacheck 0.5.1 or later.
 
+**The publisher's own version.** Next to it, `plosmed_xml_publisher.zip` holds the XML of all 1000 papers as the publisher itself serves it, from PLOS's website (`journals.plos.org/.../article/file?id=<DOI>&type=manuscript`), and `plosmed_xml_publisher.rds` is the paper list metacheck 0.5.1.6 read from these files (all 1000 valid against metacheck's paper format; `plosmed_xml_publisher_read.csv` has one row per file). The paper ids are the same as in `plosmed_xml.rds`, so the two versions of a paper can be put side by side. PLOS's own XML uses an older tag set (NLM 3.0); PMC's version adds DOIs to the reference lists. No version has everything: see "One paper, several XML versions" in `downloading_articles.md`.
+
 ```
 Rscript build_xml.R plosmed --out <folder>
 Rscript read_xml.R --manifest <folder>/plosmed/read_manifest.csv --xml <folder>/plosmed/jats --out <folder>/plosmed --name plosmed_xml
@@ -77,4 +82,5 @@ Rscript read_xml.R --manifest <folder>/plosmed/read_manifest.csv --xml <folder>/
 ```r
 papers <- metacheck::papers_load('plosmed')          # read from GROBID's conversion of the PDFs
 papers_xml <- metacheck::papers_load('plosmed_xml')  # read from the publisher's XML
+papers_pub <- metacheck::papers_load('plosmed_xml_publisher')  # the publisher's own XML
 ```
