@@ -37,6 +37,9 @@
     "paperlist_tool": "metacheck::grobid_to_bibr()",
     "doi_matching": "Verified against CrossRef DOI used for sampling (2026-06-21)",
     "quality_audit": "1 non-article notice (bare 'Erratum' title) dropped, 3 garbled DOIs corrected, 1 oversized PDF excluded, 0 duplicates, 0 thin-content papers",
-    "conversion_date": "2026-06-21"
+    "conversion_date": "2026-06-21",
+    "publisher_xml_source": "267 from PubMed Central (the XML that MIT Press deposited there, obtained through NCBI's E-utilities); 267 of 293 papers",
+    "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
+    "publisher_xml_date": "2026-12-03"
   }
 }

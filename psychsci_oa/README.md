@@ -9,11 +9,15 @@ assembled for validation of AI and text-mining tools.
 
 | File | Description |
 |------|--------------|
-| `manifest.csv` | One row per paper: DOI, title, year, license URL, filenames, provenance |
+| `manifest.csv` | One row per paper: DOI, title, year, license URL, filenames, provenance; `jats_file` names the paper's SAGE XML file |
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script (license-check + filter step) |
+| `build_xml.R` | Adds SAGE's full-text XML of each paper (see below) |
 | `pdf/psychsci_oa.<id>.pdf` | Original PDF files (270 files) |
-| `psychsci_oa.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `psychsci_oa.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `psychsci_oa_xml.zip` | SAGE's full-text XML (JATS), `psychsci_oa.<id>.xml` (270 files, GitHub Release asset) |
+| `psychsci_oa_xml.rds` | metacheck paperlist read from SAGE's XML (GitHub Release asset) |
+| `psychsci_oa_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -54,6 +58,27 @@ CrossRef's `license` field for its DOI:
 See `build.R` for the complete reproducible pipeline, including the
 license-classification logic.
 
+### Publisher XML (added 2026-12-03)
+
+SAGE's full-text XML (JATS) of every paper was downloaded from
+`journals.sagepub.com/doi/full-xml/<DOI>` for a larger Psychological
+Science corpus, which holds all 270 papers of this one. `build_xml.R`
+takes this corpus's papers from that download and checks that each file
+gives the paper's own DOI and has a body (all 270 do). The files were read
+with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this
+repository), which made `psychsci_oa_xml.rds`:
+
+```
+Rscript psychsci_oa/build_xml.R --zip <path to psychsci_xml.zip> --out <folder>
+Rscript read_xml.R --manifest <folder>/read_manifest.csv --xml <folder>/jats --out <folder> --name psychsci_oa_xml
+```
+
+All 270 papers were read, all are valid against metacheck's paper format,
+and all have their own DOI. The paper ids are the same as in
+`psychsci_oa.rds`. The XML keeps the structure of tables and the reference
+list as SAGE published them, which the conversion of the PDF can lose.
+Reading `psychsci_oa_xml.rds` needs metacheck 0.5.1 or later.
+
 ## Known gaps and data-quality notes
 
 - **Year distribution is uneven and skewed recent**: this corpus is *not*
@@ -84,6 +109,6 @@ license-classification logic.
 ## Loading in R
 
 ```r
-metacheck::papers_load('psychsci_oa')
-papers <- metacheck::papers_load('psychsci_oa')
+papers <- metacheck::papers_load('psychsci_oa')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('psychsci_oa_xml')  # read from SAGE's XML
 ```

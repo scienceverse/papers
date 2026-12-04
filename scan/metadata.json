@@ -38,6 +38,9 @@
     "paperlist_tool": "metacheck::grobid_to_bibr()",
     "doi_matching": "Verified against CrossRef DOI used for sampling (2026-06-21)",
     "quality_audit": "9 non-article notices replaced (8 of 9 successfully), 50 oversized PDFs excluded (14 of 50 replaced), 109 garbled DOIs corrected, 4 missing titles backfilled from CrossRef",
-    "conversion_date": "2026-06-21"
+    "conversion_date": "2026-06-21",
+    "publisher_xml_source": "791 come from PubMed Central (the XML that Oxford University Press deposited there, obtained through NCBI's E-utilities); 791 of 803 papers",
+    "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
+    "publisher_xml_date": "2026-12-03"
   }
 }

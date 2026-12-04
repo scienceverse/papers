@@ -12,7 +12,11 @@ of AI and text-mining tools.
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/scan.<id>.pdf` | Original PDF files (803 files, split across release assets) |
-| `scan.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `scan.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `scan_xml.zip` | The publisher's full-text XML (JATS), `scan.<id>.xml` (791 files, GitHub Release asset) |
+| `scan_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `scan_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `xml_missing.csv` | The papers without XML, and why |
 
 ## Coverage
 
@@ -75,9 +79,22 @@ See `build.R` for the complete reproducible pipeline.
 - Final year coverage: 2017 (100), 2018 (100), 2019 (71), 2020 (100),
   2021 (100), 2022 (61), 2023 (75), 2024 (78), 2025 (100), 2026 (46).
 
+## Publisher XML
+
+Added 2026-12-03. `scan_xml.zip` holds the publisher's full-text XML (JATS) of 791 of the 803 papers in `scan.rds`, named like the PDFs (`scan.<id>.xml`). All come from PubMed Central (the XML that Oxford University Press deposited there, obtained through NCBI's E-utilities). Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+12 papers have no XML (`xml_missing.csv`): PubMed Central holds only their front matter, without body text.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `scan_xml.rds`: all 791 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `scan.rds`. Reading `scan_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R scan --out <folder>
+Rscript read_xml.R --manifest <folder>/scan/read_manifest.csv --xml <folder>/scan/jats --out <folder>/scan --name scan_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('scan')
-papers <- metacheck::papers_load('scan')
+papers <- metacheck::papers_load('scan')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('scan_xml')  # read from the publisher's XML
 ```

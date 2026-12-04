@@ -38,6 +38,9 @@
     "paperlist_tool": "metacheck::grobid_to_bibr()",
     "doi_matching": "Verified against CrossRef DOI used for sampling (2026-06-21)",
     "quality_audit": "441 garbled/missing/version-suffix-only GROBID-extracted DOIs corrected from verified CrossRef sample DOI, 23 missing titles backfilled from CrossRef, 14 oversized PDFs resampled, 1 duplicate-article resample caught and corrected before publishing, 0 remaining duplicates, 0 thin-content papers",
-    "conversion_date": "2026-06-21"
+    "conversion_date": "2026-06-21",
+    "publisher_xml_source": "849 come from PubMed Central (the XML that eLife deposited there, obtained through NCBI's E-utilities); 151 come from the XML link that eLife registered with Crossref; 1,000 of 1,000 papers",
+    "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
+    "publisher_xml_date": "2026-12-03"
   }
 }

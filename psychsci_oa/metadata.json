@@ -36,6 +36,9 @@
     "paperlist_tool": "metacheck::grobid_to_bibr()",
     "doi_matching": "Verified against CrossRef DOI used for the license check (2026-06-20)",
     "sampling": "Not a sample -- all 271 open-access articles found in the source collection (1 later excluded as a non-article erratum notice)",
-    "conversion_date": "2026-06-20"
+    "conversion_date": "2026-06-20",
+    "publisher_xml_source": "SAGE full-text XML (JATS), https://journals.sagepub.com/doi/full-xml/<DOI>, all 270 papers",
+    "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
+    "publisher_xml_date": "2026-12-03"
   }
 }

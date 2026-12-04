@@ -12,7 +12,11 @@ text-mining tools.
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/joc.<id>.pdf` | Original PDF files (447 files) |
-| `joc.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `joc.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `joc_xml.zip` | The publisher's full-text XML (JATS), `joc.<id>.xml` (445 files, GitHub Release asset) |
+| `joc_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `joc_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `xml_missing.csv` | The papers without XML, and why |
 
 ## Coverage
 
@@ -68,9 +72,22 @@ See `build.R` for the complete reproducible pipeline.
   as non-research notices by the title filter, 2 inaccessible PDFs, 1
   oversized PDF).
 
+## Publisher XML
+
+Added 2026-12-03. `joc_xml.zip` holds the publisher's full-text XML (JATS) of 445 of the 447 papers in `joc.rds`, named like the PDFs (`joc.<id>.xml`). Of these, 444 come from PubMed Central (the XML that Ubiquity Press deposited there, obtained through NCBI's E-utilities) and 1 from the XML link that Ubiquity Press registered with Crossref. Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+2 papers have no XML (`xml_missing.csv`): they are not in PubMed Central, and the publisher gives no XML link.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `joc_xml.rds`: all 445 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `joc.rds`. Reading `joc_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R joc --out <folder>
+Rscript read_xml.R --manifest <folder>/joc/read_manifest.csv --xml <folder>/joc/jats --out <folder>/joc --name joc_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('joc')
-papers <- metacheck::papers_load('joc')
+papers <- metacheck::papers_load('joc')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('joc_xml')  # read from the publisher's XML
 ```

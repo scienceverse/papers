@@ -12,7 +12,11 @@ and text-mining tools.
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/ijos.<id>.pdf` | Original PDF files (724 files, split across two release assets: `ijos_pdf_part1.zip`, `ijos_pdf_part2.zip`) |
-| `ijos.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `ijos.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `ijos_xml.zip` | The publisher's full-text XML (JATS), `ijos.<id>.xml` (713 files, GitHub Release asset) |
+| `ijos_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `ijos_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `xml_missing.csv` | The papers without XML, and why |
 
 ## Coverage
 
@@ -56,9 +60,22 @@ See `build.R` for the complete reproducible pipeline.
   that GROBID consistently rejects with an Internal Server Error even
   after a fresh re-download confirmed the file itself downloads correctly.
 
+## Publisher XML
+
+Added 2026-12-03. `ijos_xml.zip` holds the publisher's full-text XML (JATS) of 713 of the 724 papers in `ijos.rds`, named like the PDFs (`ijos.<id>.xml`). All come from PubMed Central (the XML that Springer Nature deposited there, obtained through NCBI's E-utilities). Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+11 papers have no XML (`xml_missing.csv`): PubMed Central holds only their front matter, without body text.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `ijos_xml.rds`: all 713 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `ijos.rds`. Reading `ijos_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R ijos --out <folder>
+Rscript read_xml.R --manifest <folder>/ijos/read_manifest.csv --xml <folder>/ijos/jats --out <folder>/ijos --name ijos_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('ijos')
-papers <- metacheck::papers_load('ijos')
+papers <- metacheck::papers_load('ijos')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('ijos_xml')  # read from the publisher's XML
 ```

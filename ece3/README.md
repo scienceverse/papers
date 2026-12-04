@@ -12,7 +12,11 @@ text-mining tools.
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/ece3.<id>.pdf` | Original PDF files (1,543 files, split across release assets) |
-| `ece3.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `ece3.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `ece3_xml.zip` | The publisher's full-text XML (JATS), `ece3.<id>.xml` (1,536 files, GitHub Release asset) |
+| `ece3_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `ece3_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
+| `xml_missing.csv` | The papers without XML, and why |
 
 ## Coverage
 
@@ -89,9 +93,22 @@ See `build.R` for the complete reproducible pipeline.
   (100), 2016 (100), 2017 (100), 2018 (100), 2019 (100), 2020 (100), 2021
   (98), 2022 (98), 2023 (95), 2024 (94), 2025 (96), 2026 (91).
 
+## Publisher XML
+
+Added 2026-12-03. `ece3_xml.zip` holds the publisher's full-text XML (JATS) of 1,536 of the 1,543 papers in `ece3.rds`, named like the PDFs (`ece3.<id>.xml`). Of these, 1,527 come from PubMed Central (the XML that Wiley deposited there, obtained through NCBI's E-utilities) and 9 come from Europe PMC, for papers whose XML from NCBI held only the front matter (Europe PMC's version of the same PubMed Central XML has the text, but less of the funding, ORCID and statement tagging). Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+7 papers have no XML (`xml_missing.csv`): PubMed Central holds only their front matter, without body text.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `ece3_xml.rds`: all 1,536 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `ece3.rds`. Reading `ece3_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R ece3 --out <folder>
+Rscript read_xml.R --manifest <folder>/ece3/read_manifest.csv --xml <folder>/ece3/jats --out <folder>/ece3 --name ece3_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('ece3')
-papers <- metacheck::papers_load('ece3')
+papers <- metacheck::papers_load('ece3')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('ece3_xml')  # read from the publisher's XML
 ```

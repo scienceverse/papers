@@ -12,7 +12,10 @@ text-mining tools.
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/plosbio.<id>.pdf` | Original PDF files (1,000 files) |
-| `plosbio.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `plosbio.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `plosbio_xml.zip` | The publisher's full-text XML (JATS), `plosbio.<id>.xml` (1,000 files, GitHub Release asset) |
+| `plosbio_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `plosbio_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -57,9 +60,22 @@ See `build.R` for the complete reproducible pipeline.
   replaced with fresh draws from the same per-year CrossRef pool,
   preserving the 100/year stratification.
 
+## Publisher XML
+
+Added 2026-12-03. `plosbio_xml.zip` holds the publisher's full-text XML (JATS) of 1,000 of the 1,000 papers in `plosbio.rds`, named like the PDFs (`plosbio.<id>.xml`). Of these, 999 come from PubMed Central (the XML that PLOS deposited there, obtained through NCBI's E-utilities) and 1 comes from PLOS's website. Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+Every paper has XML.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `plosbio_xml.rds`: all 1,000 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `plosbio.rds`. Reading `plosbio_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R plosbio --out <folder>
+Rscript read_xml.R --manifest <folder>/plosbio/read_manifest.csv --xml <folder>/plosbio/jats --out <folder>/plosbio --name plosbio_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('plosbio')
-papers <- metacheck::papers_load('plosbio')
+papers <- metacheck::papers_load('plosbio')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('plosbio_xml')  # read from the publisher's XML
 ```

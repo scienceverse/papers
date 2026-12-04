@@ -37,6 +37,9 @@
     "paperlist_tool": "metacheck::grobid_to_bibr()",
     "doi_matching": "Verified against CrossRef DOI used for sampling (2026-06-20)",
     "quality_audit": "1 addendum notice replaced, 1 garbled DOI corrected, 22 missing titles backfilled from CrossRef",
-    "conversion_date": "2026-06-20"
+    "conversion_date": "2026-06-20",
+    "publisher_xml_source": "1,000 come from PubMed Central (the XML that Springer Nature deposited there, obtained through NCBI's E-utilities); 1,000 of 1,000 papers",
+    "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
+    "publisher_xml_date": "2026-12-03"
   }
 }

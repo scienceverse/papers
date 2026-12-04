@@ -36,6 +36,9 @@
     "paperlist_tool": "metacheck::grobid_to_bibr()",
     "doi_matching": "Verified against original CrossRef sample DOI (2026-06-19)",
     "sampling": "Complete corpus (all available open-access articles, not a sample)",
-    "conversion_date": "2026-06-19"
+    "conversion_date": "2026-06-19",
+    "publisher_xml_source": "713 come from PubMed Central (the XML that Springer Nature deposited there, obtained through NCBI's E-utilities); 713 of 724 papers",
+    "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
+    "publisher_xml_date": "2026-12-03"
   }
 }

@@ -11,7 +11,10 @@ and 2026, assembled for validation of AI and text-mining tools.
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/elife.<id>.pdf` | Original PDF files (1000 files, split across 3 zip parts) |
-| `elife.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `elife.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `elife_xml.zip` | The publisher's full-text XML (JATS), `elife.<id>.xml` (1,000 files, GitHub Release asset) |
+| `elife_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `elife_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -80,9 +83,22 @@ See `build.R` for the complete reproducible pipeline.
   GROBID-extracted title (common for eLife's short "Insight" commentary
   pieces); backfilled from the CrossRef sample title.
 
+## Publisher XML
+
+Added 2026-12-03. `elife_xml.zip` holds the publisher's full-text XML (JATS) of 1,000 of the 1,000 papers in `elife.rds`, named like the PDFs (`elife.<id>.xml`). Of these, 849 come from PubMed Central (the XML that eLife deposited there, obtained through NCBI's E-utilities) and 151 come from the XML link that eLife registered with Crossref. Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+Every paper has XML.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `elife_xml.rds`: all 1,000 files were read, and all are valid against metacheck's paper format. For 151 papers, eLife's reviewed preprints, metacheck reports the article's DOI without the version (`10.7554/eLife.88799`), while the manifest gives the version DOI (`10.7554/elife.88799.3`); the XML holds both. The paper ids are the same as in `elife.rds`. Reading `elife_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R elife --out <folder>
+Rscript read_xml.R --manifest <folder>/elife/read_manifest.csv --xml <folder>/elife/jats --out <folder>/elife --name elife_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('elife')
-papers <- metacheck::papers_load('elife')
+papers <- metacheck::papers_load('elife')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('elife_xml')  # read from the publisher's XML
 ```

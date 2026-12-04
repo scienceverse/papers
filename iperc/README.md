@@ -11,7 +11,10 @@ A stratified sample of 496 articles published in *i-Perception* between
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/iperc.<id>.pdf` | Original PDF files (496 files) |
-| `iperc.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `iperc.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `iperc_xml.zip` | The publisher's full-text XML (JATS), `iperc.<id>.xml` (496 files, GitHub Release asset) |
+| `iperc_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `iperc_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -85,9 +88,22 @@ See `build.R` for the complete reproducible pipeline.
   retrievable PDF), 2019 (66), 2020 (74), 2021 (76), 2022 (43), 2023
   (54), 2024 (55), 2025 (56), 2026 (30).
 
+## Publisher XML
+
+Added 2026-12-03. `iperc_xml.zip` holds the publisher's full-text XML (JATS) of 496 of the 496 papers in `iperc.rds`, named like the PDFs (`iperc.<id>.xml`). All come from PubMed Central (the XML that SAGE deposited there, obtained through NCBI's E-utilities). Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+Every paper has XML.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `iperc_xml.rds`: all 496 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `iperc.rds`. Reading `iperc_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R iperc --out <folder>
+Rscript read_xml.R --manifest <folder>/iperc/read_manifest.csv --xml <folder>/iperc/jats --out <folder>/iperc --name iperc_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('iperc')
-papers <- metacheck::papers_load('iperc')
+papers <- metacheck::papers_load('iperc')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('iperc_xml')  # read from the publisher's XML
 ```

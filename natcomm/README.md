@@ -12,7 +12,10 @@ text-mining tools.
 | `metadata.json` | Dublin Core metadata for this corpus |
 | `build.R` | Fully reproducible build script |
 | `pdf/natcomm.<id>.pdf` | Original PDF files (1000 files, split across two release assets: `natcomm_pdf_part1.zip`, `natcomm_pdf_part2.zip`) |
-| `natcomm.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `natcomm.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `natcomm_xml.zip` | The publisher's full-text XML (JATS), `natcomm.<id>.xml` (1,000 files, GitHub Release asset) |
+| `natcomm_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
+| `natcomm_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 
 ## Coverage
 
@@ -62,9 +65,22 @@ See `build.R` for the complete reproducible pipeline.
   directly from CrossRef's bibliographic record for that DOI rather than
   excluding otherwise-good papers.
 
+## Publisher XML
+
+Added 2026-12-03. `natcomm_xml.zip` holds the publisher's full-text XML (JATS) of 1,000 of the 1,000 papers in `natcomm.rds`, named like the PDFs (`natcomm.<id>.xml`). All come from PubMed Central (the XML that Springer Nature deposited there, obtained through NCBI's E-utilities). Each file was kept only when it gives the paper's own DOI and has a body. The columns `jats_file` and `jats_source` of `manifest.csv` name each paper's file and where it came from.
+
+Every paper has XML.
+
+The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `natcomm_xml.rds`: all 1,000 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `natcomm.rds`. Reading `natcomm_xml.rds` needs metacheck 0.5.1 or later.
+
+```
+Rscript build_xml.R natcomm --out <folder>
+Rscript read_xml.R --manifest <folder>/natcomm/read_manifest.csv --xml <folder>/natcomm/jats --out <folder>/natcomm --name natcomm_xml
+```
+
 ## Loading in R
 
 ```r
-metacheck::papers_load('natcomm')
-papers <- metacheck::papers_load('natcomm')
+papers <- metacheck::papers_load('natcomm')          # read from GROBID's conversion of the PDFs
+papers_xml <- metacheck::papers_load('natcomm_xml')  # read from the publisher's XML
 ```

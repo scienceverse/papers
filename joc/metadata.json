@@ -37,6 +37,9 @@
     "paperlist_tool": "metacheck::grobid_to_bibr()",
     "doi_matching": "Verified against CrossRef DOI used for sampling (2026-06-20)",
     "quality_audit": "2 inaccessible PDFs excluded, 1 oversized PDF excluded, 5 DOIs corrected, 10 missing titles backfilled from CrossRef",
-    "conversion_date": "2026-06-20"
+    "conversion_date": "2026-06-20",
+    "publisher_xml_source": "444 from PubMed Central (the XML that Ubiquity Press deposited there, obtained through NCBI's E-utilities); 1 from the XML link that Ubiquity Press registered with Crossref; 445 of 447 papers",
+    "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
+    "publisher_xml_date": "2026-12-03"
   }
 }
