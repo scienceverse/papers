@@ -2012,6 +2012,20 @@ against Europe PMC: 16). Counted over the papers:
   numbers differ from the final ones (Crossref agrees with PMC), and it
   has fewer funding statements (248 against 308) and data availability
   statements (19 against 41).
+- *Springer Nature's own XML adds little* (349 papers compared on
+  2026-12-04: 50 BMC Medicine, 50 Nature Communications, 249
+  International Journal of Oral Science). It has more author emails (305
+  against 58 in the oral science papers), more subject terms and a few
+  more supplements; PMC's version has more reference DOIs (10,716 against
+  9,943 in the oral science papers). The authors, references, funders and
+  tables are the same, and the figures nearly so (320 against 316 in one
+  corpus). metacheck 0.5.1.6 also reads two
+  things in Springer's version wrongly: the access grants in its
+  `custom-meta` become the funding statement, and the competing interests,
+  nested in a section of type `ethics-statement`, become the ethics
+  statement (scienceverse/metacheck#753). So the BMC and Nature
+  Communications corpora have only PMC's version; downloading Springer's
+  for all of them would take a week at about 500 requests a day.
 - *Wiley's own XML has more funding information*: 240 funders and 84
   funder DOIs in 97 Ecology and Evolution papers, against 163 and 43 in
   PMC's version.

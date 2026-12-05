@@ -37,6 +37,10 @@ See `build.R` for the complete reproducible pipeline.
 - `10.1525/collabra.161957`: required manual re-download from PsyArXiv
   due to corrupted PDF from UC Press
 - `10.1525/collabra.35903`: required manual download
+- **No publisher XML** (checked 2026-12-03): UC Press's article pages link
+  no XML, and PubMed Central holds 23 of the 749 papers, all of them author
+  manuscripts (NIHMS), not the published version. So, unlike the other
+  corpora, Collabra has no `collabra_xml` paperlist.
 
 ## Loading in R
 

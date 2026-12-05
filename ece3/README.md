@@ -16,7 +16,7 @@ text-mining tools.
 | `ece3_xml.zip` | The publisher's full-text XML (JATS), `ece3.<id>.xml` (1,536 files, GitHub Release asset) |
 | `ece3_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `ece3_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
-| `ece3_xml_publisher.zip` | The publisher's own version of the XML, `ece3.<id>.xml` (1168 files, GitHub Release asset) |
+| `ece3_xml_publisher.zip` | The publisher's own version of the XML, `ece3.<id>.xml` (1,509 files, GitHub Release asset) |
 | `ece3_xml_publisher.rds` | metacheck paperlist read from the publisher's own version (GitHub Release asset) |
 | `ece3_xml_publisher_read.csv` | One row per file of the publisher's own version: whether metacheck read it, and counts of what it found (GitHub Release asset) |
 | `xml_missing.csv` | The papers without XML, and why |
@@ -104,7 +104,7 @@ Added 2026-12-03. `ece3_xml.zip` holds the publisher's full-text XML (JATS) of 1
 
 The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the root of this repository), which made `ece3_xml.rds`: all 1,536 files were read, and all are valid against metacheck's paper format. The paper ids are the same as in `ece3.rds`. Reading `ece3_xml.rds` needs metacheck 0.5.1 or later.
 
-**The publisher's own version.** Next to it, `ece3_xml_publisher.zip` holds the XML of 1168 of the 1536 papers as the publisher itself serves it, from Wiley's website (`onlinelibrary.wiley.com/doi/full-xml/<DOI>`, downloaded with a real browser), and `ece3_xml_publisher.rds` is the paper list metacheck 0.5.1.6 read from these files (all 1168 valid against metacheck's paper format; `ece3_xml_publisher_read.csv` has one row per file). The paper ids are the same as in `ece3_xml.rds`, so the two versions of a paper can be put side by side. Wiley's own XML has more funding information than PMC's version; PMC's version has more DOIs in the reference lists. No version has everything: see "One paper, several XML versions" in `downloading_articles.md`.
+**The publisher's own version.** Next to it, `ece3_xml_publisher.zip` holds the XML of 1,509 of the 1,536 papers as the publisher itself serves it, from Wiley's website (`onlinelibrary.wiley.com/doi/full-xml/<DOI>`, downloaded with a real browser), and `ece3_xml_publisher.rds` is the paper list metacheck 0.5.1.6 read from these files (all 1,509 valid against metacheck's paper format; `ece3_xml_publisher_read.csv` has one row per file). The paper ids are the same as in `ece3_xml.rds`, so the two versions of a paper can be put side by side. For 27 papers Wiley's site returned "not found": 26 are "Issue Information" pages (an issue's front matter), and one is an article (`10.1002/ece3.2695`), for which only PMC's version exists. Wiley's own XML has more funding information than PMC's version; PMC's version has more DOIs in the reference lists. No version has everything: see "One paper, several XML versions" in `downloading_articles.md`.
 
 ```
 Rscript build_xml.R ece3 --out <folder>
