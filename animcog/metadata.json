@@ -1,0 +1,36 @@
+{
+  "@context": "http://dublincore.org/documents/dcmi-terms/",
+  "@type": "Dataset",
+  "dc:title": "Animal Cognition - Full-Text XML Corpus (2024-2026)",
+  "dc:creator": "Lakens, Daniel",
+  "dc:subject": [
+    "psychology",
+    "open access",
+    "natural language processing",
+    "AI validation",
+    "text mining"
+  ],
+  "dc:description": "A corpus of 257 open-access articles published in Animal Cognition, each as full-text XML (JATS) from PubMed Central, with the metacheck paperlist read from it",
+  "dc:publisher": "scienceverse/papers (GitHub)",
+  "dc:date": "2026-12-21",
+  "dc:type": "Dataset",
+  "dc:format": [
+    "text/xml",
+    "application/x-r-rds"
+  ],
+  "dc:identifier": "https://github.com/scienceverse/papers/tree/main/animcog",
+  "dc:source": "Animal Cognition, ISSN 1435-9448, https://link.springer.com/journal/10071",
+  "dc:language": "en",
+  "dc:relation": [
+    "https://link.springer.com/journal/10071",
+    "https://github.com/scienceverse/metacheck"
+  ],
+  "dc:coverage": "2024-01-01/2026-12-31",
+  "dc:rights": "open access (Creative Commons; see each article)",
+  "dc:provenance": {
+    "xml_source": "PubMed Central",
+    "build_script": "pmc_build.R",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.2), via read_xml.R",
+    "download_date": "2026-12-21"
+  }
+}
