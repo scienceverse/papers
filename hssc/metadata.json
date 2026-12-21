@@ -1,0 +1,36 @@
+{
+  "@context": "http://dublincore.org/documents/dcmi-terms/",
+  "@type": "Dataset",
+  "dc:title": "Humanities and Social Sciences Communications - Full-Text XML Corpus (2020-2026)",
+  "dc:creator": "Lakens, Daniel",
+  "dc:subject": [
+    "humanities",
+    "open access",
+    "natural language processing",
+    "AI validation",
+    "text mining"
+  ],
+  "dc:description": "A corpus of 8080 open-access articles published in Humanities and Social Sciences Communications, each as full-text XML (JATS) from the Springer Nature Open Access API, with the metacheck paperlist read from it",
+  "dc:publisher": "scienceverse/papers (GitHub)",
+  "dc:date": "2026-12-21",
+  "dc:type": "Dataset",
+  "dc:format": [
+    "text/xml",
+    "application/x-r-rds"
+  ],
+  "dc:identifier": "https://github.com/scienceverse/papers/tree/main/hssc",
+  "dc:source": "Humanities and Social Sciences Communications, ISSN 2662-9992, https://www.nature.com/palcomms/",
+  "dc:language": "en",
+  "dc:relation": [
+    "https://www.nature.com/palcomms/",
+    "https://github.com/scienceverse/metacheck"
+  ],
+  "dc:coverage": "2020-01-01/2026-12-31",
+  "dc:rights": "open access (Creative Commons; see each article)",
+  "dc:provenance": {
+    "xml_source": "the Springer Nature Open Access API",
+    "build_script": "springer_oa_build.R",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.2), via read_xml.R",
+    "download_date": "2026-12-21"
+  }
+}
