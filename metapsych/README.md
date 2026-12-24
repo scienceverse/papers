@@ -18,6 +18,7 @@ page.
 | `build.R` | Fully reproducible build script |
 | `pdf/metapsych.<id>.pdf` | Original PDF files (150 files, not committed; `metapsych_pdf.zip` release asset) |
 | `metapsych.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `metapsych_tei.zip` | GROBID 0.9.1's conversion of each PDF (TEI XML), `<paper id>.xml` (150 files, GitHub Release asset) |
 
 ## Coverage
 
@@ -88,6 +89,21 @@ See `build.R` for the complete pipeline (`phase1_download()`,
   The paperlist uses the correct CrossRef DOI for all of them.
 - No conversion failures, no papers without text, references or
   authors, no duplicate DOIs.
+
+## Converted again on 2026-12-23
+
+Release `metapsych-2026-12-24` replaces `metapsych-2026-11-18`. All 150 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-24, GROBID's files were read with metacheck 0.6.1.25 (branch dev, commit 763c46bd) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `metapsych.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
+
+- `metapsych_tei.zip` holds GROBID's file (TEI XML) of each paper, named `<paper id>.xml`. After a change in metacheck, the papers can be read again from these files, without converting the PDFs again.
+- The DOI of every paper is that of `manifest.csv`; GROBID found another one or none in 52 papers. The title is that of `manifest.csv` in 2 papers where GROBID found none or a wrong one.
+- All papers are valid against metacheck's paper format. Reading `metapsych.rds` needs metacheck 0.5.1 or later.
+- Compared with the previous `metapsych.rds`, both checked with metacheck 0.6.1.25: `stat_check` finds 245 t- and F-tests (was 243), `all_p_values` 981 p-values (was 976), and `stat_effect_size` looks at 290 tests (was 288).
+
+```
+python convert_tei.py <PDF folder> <TEI folder> --grobid http://localhost:8070
+Rscript read_xml.R --manifest <manifest with one TEI file per row> --xml <TEI folder> --out <folder> --name metapsych
+Rscript finalize_rds.R <folder>/metapsych.rds <previous metapsych.rds> metapsych/manifest.csv <new metapsych.rds>
+```
 
 ## Loading in R
 
