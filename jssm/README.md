@@ -13,6 +13,7 @@ validation of AI and text-mining tools.
 | `build.R` | Fully reproducible build script |
 | `pdf/jssm.<id>.pdf` | Original PDF files (1,000 files) |
 | `jssm.rds` | Compiled metacheck paperlist (GitHub Release asset) |
+| `jssm_tei.zip` | GROBID 0.9.1's conversion of each PDF (TEI XML), `<paper id>.xml` (1,000 files, GitHub Release asset) |
 
 ## Coverage
 
@@ -74,6 +75,21 @@ See `build.R` for the complete reproducible pipeline.
   fresh draws from the same candidate pool.
 - Volume 25 (2026) is the current, still-publishing volume and is
   under-represented relative to complete volumes.
+
+## Converted again on 2026-12-23
+
+Release `jssm-2026-12-25` replaces `jssm-2026-06-20`. All 1,000 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-25, GROBID's files were read with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `jssm.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
+
+- `jssm_tei.zip` holds GROBID's file (TEI XML) of each paper, named `<paper id>.xml`. After a change in metacheck, the papers can be read again from these files, without converting the PDFs again.
+- The DOI of every paper is that of `manifest.csv`; GROBID found another one or none in 7 papers. The title is that of `manifest.csv` in 5 papers where GROBID found none or a wrong one.
+- All papers are valid against metacheck's paper format. Reading `jssm.rds` needs metacheck 0.5.1 or later.
+- Compared with the previous `jssm.rds`, both checked with metacheck 0.6.1.32: `stat_check` finds 800 t- and F-tests (was 758), `all_p_values` 23,276 p-values (was 22,149), and `stat_effect_size` looks at 1,415 tests (was 1,157). Of these p-values, 156 stand in the notes below tables (was 65), which metacheck now reads from GROBID's files. At least 66 of these 156 only explain significance stars (`* p < .05`) and are not the result of a test. Without the table notes, `all_p_values` finds 23,120 p-values (was 22,084).
+
+```
+python convert_tei.py <PDF folder> <TEI folder> --grobid http://localhost:8070
+Rscript read_xml.R --manifest <manifest with one TEI file per row> --xml <TEI folder> --out <folder> --name jssm
+Rscript finalize_rds.R <folder>/jssm.rds <previous jssm.rds> jssm/manifest.csv <new jssm.rds>
+```
 
 ## Loading in R
 
