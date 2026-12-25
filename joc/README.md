@@ -13,6 +13,7 @@ text-mining tools.
 | `build.R` | Fully reproducible build script |
 | `pdf/joc.<id>.pdf` | Original PDF files (447 files) |
 | `joc.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `joc_tei.zip` | GROBID 0.9.1's conversion of each PDF (TEI XML), `<paper id>.xml` (447 files, GitHub Release asset) |
 | `joc_xml.zip` | The publisher's full-text XML (JATS), `joc.<id>.xml` (447 files, GitHub Release asset) |
 | `joc_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `joc_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
@@ -88,6 +89,22 @@ The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the ro
 ```
 Rscript build_xml.R joc --out <folder>
 Rscript read_xml.R --manifest <folder>/joc/read_manifest.csv --xml <folder>/joc/jats --out <folder>/joc --name joc_xml
+```
+
+## Converted again on 2026-12-23
+
+Release `joc-2026-12-25` replaces `joc-2026-06-20`. All 447 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-25, GROBID's files were read with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `joc.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
+
+- `joc_tei.zip` holds GROBID's file (TEI XML) of each paper, named `<paper id>.xml`. After a change in metacheck, the papers can be read again from these files, without converting the PDFs again.
+- The DOI of every paper is that of `manifest.csv`; GROBID found another one or none in 5 papers. The title is that of `manifest.csv` in 17 papers where GROBID found none or a wrong one.
+- All papers are valid against metacheck's paper format. Reading `joc.rds` needs metacheck 0.5.1 or later.
+- Compared with the previous `joc.rds`, both checked with metacheck 0.6.1.32: `stat_check` finds 3,843 t- and F-tests (was 3,717), `all_p_values` 8,265 p-values (was 7,521), and `stat_effect_size` looks at 4,560 tests (was 4,424). Of these p-values, 52 stand in the notes below tables (was 14), which metacheck now reads from GROBID's files. At least 31 of these 52 only explain significance stars (`* p < .05`) and are not the result of a test. Without the table notes, `all_p_values` finds 8,213 p-values (was 7,507). 5 p-values of the previous `joc.rds`, in 3 papers, also in the publisher's XML, are no longer found, as the passage is missing from GROBID 0.9.1's file or written differently there: 2 in tables or legends, 3 elsewhere (running text, abstract). The version read from the publisher's XML has these passages.
+- The XML files are the same as in the earlier releases, and were read again with metacheck 0.6.1.32: `joc_xml.rds` (447 papers), `joc_xml_publisher.rds` (446 papers). `papers_load("joc")` loads the XML version from metacheck 0.6.1.22 on; `papers_load("joc", version = "grobid")` loads `joc.rds`.
+
+```
+python convert_tei.py <PDF folder> <TEI folder> --grobid http://localhost:8070
+Rscript read_xml.R --manifest <manifest with one TEI file per row> --xml <TEI folder> --out <folder> --name joc
+Rscript finalize_rds.R <folder>/joc.rds <previous joc.rds> joc/manifest.csv <new joc.rds>
 ```
 
 ## Loading in R
