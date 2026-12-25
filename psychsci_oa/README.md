@@ -15,6 +15,7 @@ assembled for validation of AI and text-mining tools.
 | `build_xml.R` | Adds SAGE's full-text XML of each paper (see below) |
 | `pdf/psychsci_oa.<id>.pdf` | Original PDF files (270 files) |
 | `psychsci_oa.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `psychsci_oa_tei.zip` | GROBID 0.9.1's conversion of each PDF (TEI XML), `<paper id>.xml` (270 files, GitHub Release asset) |
 | `psychsci_oa_xml.zip` | SAGE's full-text XML (JATS), `psychsci_oa.<id>.xml` (270 files, GitHub Release asset) |
 | `psychsci_oa_xml.rds` | metacheck paperlist read from SAGE's XML (GitHub Release asset) |
 | `psychsci_oa_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
@@ -108,6 +109,22 @@ The release also holds `psychsci_oa_xml_publisher.zip`, `.rds` and `_read.csv`. 
   particular local PDF collection. A genuinely complete open-access
   corpus for this journal would need a fresh CrossRef-wide scan rather
   than starting from a pre-existing download.
+
+## Converted again on 2026-12-23
+
+Release `psychsci_oa-2026-12-25` replaces `psychsci_oa-2026-06-20`. All 270 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-25, GROBID's files were read with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `psychsci_oa.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
+
+- `psychsci_oa_tei.zip` holds GROBID's file (TEI XML) of each paper, named `<paper id>.xml`. After a change in metacheck, the papers can be read again from these files, without converting the PDFs again.
+- The DOI of every paper is that of `manifest.csv`; GROBID found another one or none in 7 papers. The title is that of `manifest.csv` in 7 papers where GROBID found none or a wrong one.
+- All papers are valid against metacheck's paper format. Reading `psychsci_oa.rds` needs metacheck 0.5.1 or later.
+- Compared with the previous `psychsci_oa.rds`, both checked with metacheck 0.6.1.32: `stat_check` finds 2,351 t- and F-tests (was 2,298), `all_p_values` 7,411 p-values (was 5,725), and `stat_effect_size` looks at 2,627 tests (was 2,551). Of these p-values, 153 stand in the notes below tables (was 10), which metacheck now reads from GROBID's files. At least 136 of these 153 only explain significance stars (`* p < .05`) and are not the result of a test. Without the table notes, `all_p_values` finds 7,258 p-values (was 5,715). 6 p-values of the previous `psychsci_oa.rds`, in 3 papers, also in the publisher's XML, are no longer found, as the passage is missing from GROBID 0.9.1's file or written differently there: 5 in tables or legends, 1 elsewhere (running text, abstract). The version read from the publisher's XML has these passages.
+- The XML files are the same as in the earlier releases, and were read again with metacheck 0.6.1.32: `psychsci_oa_xml.rds` (270 papers), `psychsci_oa_xml_publisher.rds` (270 papers). `papers_load("psychsci_oa")` loads the XML version from metacheck 0.6.1.22 on; `papers_load("psychsci_oa", version = "grobid")` loads `psychsci_oa.rds`.
+
+```
+python convert_tei.py <PDF folder> <TEI folder> --grobid http://localhost:8070
+Rscript read_xml.R --manifest <manifest with one TEI file per row> --xml <TEI folder> --out <folder> --name psychsci_oa
+Rscript finalize_rds.R <folder>/psychsci_oa.rds <previous psychsci_oa.rds> psychsci_oa/manifest.csv <new psychsci_oa.rds>
+```
 
 ## Loading in R
 

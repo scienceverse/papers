@@ -12,7 +12,7 @@
   ],
   "dc:description": "A corpus of 270 articles published in Psychological Science, filtered from a larger locally-held collection of 1,903 PDFs down to only those independently confirmed via CrossRef's license metadata to carry an open Creative Commons license (CC-BY or CC-BY-NC), converted to metacheck paperlist objects for validation of AI and text-mining tools. Most Psychological Science articles are not open access (SAGE's default text-and-data-mining license is not a redistributable CC license), so this is a minority subset, not a representative sample of the journal.",
   "dc:publisher": "scienceverse/papers (GitHub)",
-  "dc:date": "2026-06-20",
+  "dc:date": "2026-12-25",
   "dc:type": "Dataset",
   "dc:format": [
     "application/pdf",
@@ -31,12 +31,12 @@
   "dc:provenance": {
     "pdf_source": "Filtered from a pre-existing local collection of 1,903 Psychological Science PDFs",
     "license_verification": "Each DOI checked against CrossRef's license field; only creativecommons.org licenses counted as open (SAGE's text-and-data-mining-only license excluded)",
-    "conversion_tool": "GROBID 0.9",
-    "conversion_endpoint": "https://grobid.work.abed.cloud",
-    "paperlist_tool": "metacheck::grobid_to_bibr()",
+    "conversion_tool": "GROBID 0.9.1 (grobid/grobid:0.9.1-crf)",
+    "conversion_endpoint": "local Docker container, convert_tei.py",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.32, commit ab63aa0a), via read_xml.R and finalize_rds.R",
     "doi_matching": "Verified against CrossRef DOI used for the license check (2026-06-20)",
     "sampling": "Not a sample -- all 271 open-access articles found in the source collection (1 later excluded as a non-article erratum notice)",
-    "conversion_date": "2026-06-20",
+    "conversion_date": "2026-12-23",
     "publisher_xml_source": "SAGE full-text XML (JATS), https://journals.sagepub.com/doi/full-xml/<DOI>, all 270 papers",
     "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
     "publisher_xml_date": "2026-12-03"
