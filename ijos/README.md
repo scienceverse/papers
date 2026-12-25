@@ -13,6 +13,7 @@ and text-mining tools.
 | `build.R` | Fully reproducible build script |
 | `pdf/ijos.<id>.pdf` | Original PDF files (724 files, split across two release assets: `ijos_pdf_part1.zip`, `ijos_pdf_part2.zip`) |
 | `ijos.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `ijos_tei.zip` | GROBID 0.9.1's conversion of each PDF (TEI XML), `<paper id>.xml` (724 files, GitHub Release asset) |
 | `ijos_xml.zip` | The publisher's full-text XML (JATS), `ijos.<id>.xml` (713 files, GitHub Release asset) |
 | `ijos_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `ijos_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
@@ -71,6 +72,22 @@ The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the ro
 ```
 Rscript build_xml.R ijos --out <folder>
 Rscript read_xml.R --manifest <folder>/ijos/read_manifest.csv --xml <folder>/ijos/jats --out <folder>/ijos --name ijos_xml
+```
+
+## Converted again on 2026-12-23
+
+Release `ijos-2026-12-25` replaces `ijos-2026-06-19`. All 724 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-25, GROBID's files were read with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `ijos.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
+
+- `ijos_tei.zip` holds GROBID's file (TEI XML) of each paper, named `<paper id>.xml`. After a change in metacheck, the papers can be read again from these files, without converting the PDFs again.
+- The DOI of every paper is that of `manifest.csv`; GROBID found another one or none in 17 papers. The title is that of `manifest.csv` in 0 papers where GROBID found none or a wrong one.
+- All papers are valid against metacheck's paper format. Reading `ijos.rds` needs metacheck 0.5.1 or later.
+- Compared with the previous `ijos.rds`, both checked with metacheck 0.6.1.32: `stat_check` finds 0 t- and F-tests (was 0), `all_p_values` 7,487 p-values (was 5,529), and `stat_effect_size` looks at 18 tests (was 18). Of these p-values, 144 stand in the notes below tables (was 4), which metacheck now reads from GROBID's files. At least 57 of these 144 only explain significance stars (`* p < .05`) and are not the result of a test. Without the table notes, `all_p_values` finds 7,343 p-values (was 5,525). 69 p-values of the previous `ijos.rds`, in 20 papers, also in the publisher's XML, are no longer found, as the passage is missing from GROBID 0.9.1's file or written differently there: 56 in tables or legends, 13 elsewhere (running text, abstract). The version read from the publisher's XML has these passages.
+- The XML files are the same as in the earlier releases, and were read again with metacheck 0.6.1.32: `ijos_xml.rds` (713 papers). `papers_load("ijos")` loads the XML version from metacheck 0.6.1.22 on; `papers_load("ijos", version = "grobid")` loads `ijos.rds`.
+
+```
+python convert_tei.py <PDF folder> <TEI folder> --grobid http://localhost:8070
+Rscript read_xml.R --manifest <manifest with one TEI file per row> --xml <TEI folder> --out <folder> --name ijos
+Rscript finalize_rds.R <folder>/ijos.rds <previous ijos.rds> ijos/manifest.csv <new ijos.rds>
 ```
 
 ## Loading in R

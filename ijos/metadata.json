@@ -13,7 +13,7 @@
   ],
   "dc:description": "A complete corpus of 724 open-access articles published in International Journal of Oral Science (2009-2026), converted to metacheck paperlist objects for validation of AI and text-mining tools. DOIs were verified against the original CrossRef sample rather than relying solely on GROBID's header extraction, which was unreliable for a number of articles.",
   "dc:publisher": "scienceverse/papers (GitHub)",
-  "dc:date": "2026-06-19",
+  "dc:date": "2026-12-25",
   "dc:type": "Dataset",
   "dc:format": [
     "application/pdf",
@@ -31,12 +31,12 @@
   "dc:rights": "Mostly CC-BY 4.0; some articles CC-BY-NC-ND 3.0/4.0, check individual article (https://creativecommons.org/licenses/by/4.0/, https://creativecommons.org/licenses/by-nc-nd/4.0/)",
   "dc:provenance": {
     "pdf_source": "Unpaywall API, with resolved doi.org redirect fallback for articles not yet re-crawled",
-    "conversion_tool": "GROBID 0.9",
-    "conversion_endpoint": "https://grobid.work.abed.cloud",
-    "paperlist_tool": "metacheck::grobid_to_bibr()",
+    "conversion_tool": "GROBID 0.9.1 (grobid/grobid:0.9.1-crf)",
+    "conversion_endpoint": "local Docker container, convert_tei.py",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.32, commit ab63aa0a), via read_xml.R and finalize_rds.R",
     "doi_matching": "Verified against original CrossRef sample DOI (2026-06-19)",
     "sampling": "Complete corpus (all available open-access articles, not a sample)",
-    "conversion_date": "2026-06-19",
+    "conversion_date": "2026-12-23",
     "publisher_xml_source": "713 come from PubMed Central (the XML that Springer Nature deposited there, obtained through NCBI's E-utilities); 713 of 724 papers",
     "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
     "publisher_xml_date": "2026-12-03"
