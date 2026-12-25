@@ -12,7 +12,7 @@
   ],
   "dc:description": "A complete corpus of 749 open-access articles published in Collabra: Psychology from 2017 to June 2026, converted to metacheck paperlist objects for validation of AI and text-mining tools. Each paper is represented as a structured R object containing full text, references, figures, tables, and bibliographic metadata extracted via GROBID 0.9.",
   "dc:publisher": "scienceverse/papers (GitHub)",
-  "dc:date": "2026-06-16",
+  "dc:date": "2026-12-25",
   "dc:type": "Dataset",
   "dc:format": [
     "application/pdf",
@@ -31,9 +31,9 @@
   "dc:provenance": {
     "doi_source": "CrossRef API (api.crossref.org)",
     "pdf_source": "Unpaywall API (api.unpaywall.org)",
-    "conversion_tool": "GROBID 0.9",
-    "conversion_endpoint": "https://grobid.work.abed.cloud/api/processFulltextDocument",
-    "paperlist_tool": "metacheck::grobid_to_bibr()",
-    "conversion_date": "2026-06-16"
+    "conversion_tool": "GROBID 0.9.1 (grobid/grobid:0.9.1-crf)",
+    "conversion_endpoint": "local Docker container, convert_tei.py",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.32, commit ab63aa0a), via read_xml.R and finalize_rds.R",
+    "conversion_date": "2026-12-23"
   }
 }
