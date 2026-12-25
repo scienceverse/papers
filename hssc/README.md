@@ -43,3 +43,7 @@ Rscript read_xml.R --manifest hssc/manifest.csv --xml ../hssc_corpus/xml --out .
 - **PubMed Central** has only a small part of this journal (from 4 to 108 articles a year), so the publisher's API is used.
 
 - **Reading.** All 8080 files were read, all are valid against metacheck's paper format, and each gives its own DOI. The median article has 9489 words, 29 sections and 64 references.
+
+## Read again on 2026-12-25
+
+Release `hssc-2026-12-25` replaces `hssc-2026-12-21`. The XML files are the same; they were read again with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), which made `hssc_xml.rds` (8,080 papers). Where this README names another version of metacheck, it is that of the earlier releases.
