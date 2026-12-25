@@ -14,7 +14,7 @@
   ],
   "dc:description": "A complete corpus of 150 articles published in Meta-Psychology between 2018 and 2026 (all 153 CrossRef-registered articles minus 3 editorials), converted to metacheck paperlist objects for validation of AI and text-mining tools. Meta-Psychology checks the computational reproducibility of accepted articles; the manifest records the article type, open data/materials/code/analysis status, preregistration status, and who reproduced the analysis, as printed on each article's first page.",
   "dc:publisher": "scienceverse/papers (GitHub)",
-  "dc:date": "2026-12-24",
+  "dc:date": "2026-12-25",
   "dc:type": "Dataset",
   "dc:format": [
     "application/pdf",
@@ -36,7 +36,7 @@
     "pdf_source": "open.lnu.se, current PDF link read from each article page; CrossRef text-mining link as fallback (outdated for 7 articles)",
     "conversion_tool": "GROBID 0.9.1 (grobid/grobid:0.9.1-crf)",
     "conversion_endpoint": "local Docker container, convert_tei.py",
-    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.25, commit 763c46bd), via read_xml.R and finalize_rds.R",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.32, commit ab63aa0a), via read_xml.R and finalize_rds.R",
     "header_fields": "first-page open-science fields read with pdftools::pdf_text()",
     "doi_matching": "DOIs overwritten from CrossRef; papers matched by file name",
     "quality_audit": "3 editorials excluded, 3 empty GROBID titles filled from CrossRef, 5 PDFs print a mistaken DOI on page 1 (checked by hand, correct articles), 0 conversion failures, 0 duplicates, 0 papers without text, references or authors",

@@ -92,12 +92,13 @@ See `build.R` for the complete pipeline (`phase1_download()`,
 
 ## Converted again on 2026-12-23
 
-Release `metapsych-2026-12-24` replaces `metapsych-2026-11-18`. All 150 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-24, GROBID's files were read with metacheck 0.6.1.25 (branch dev, commit 763c46bd) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `metapsych.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
+Release `metapsych-2026-12-25` replaces `metapsych-2026-11-18`. All 150 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-25, GROBID's files were read with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `metapsych.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
 
 - `metapsych_tei.zip` holds GROBID's file (TEI XML) of each paper, named `<paper id>.xml`. After a change in metacheck, the papers can be read again from these files, without converting the PDFs again.
 - The DOI of every paper is that of `manifest.csv`; GROBID found another one or none in 52 papers. The title is that of `manifest.csv` in 2 papers where GROBID found none or a wrong one.
 - All papers are valid against metacheck's paper format. Reading `metapsych.rds` needs metacheck 0.5.1 or later.
-- Compared with the previous `metapsych.rds`, both checked with metacheck 0.6.1.25: `stat_check` finds 245 t- and F-tests (was 243), `all_p_values` 981 p-values (was 976), and `stat_effect_size` looks at 290 tests (was 288).
+- Compared with the previous `metapsych.rds`, both checked with metacheck 0.6.1.32: `stat_check` finds 245 t- and F-tests (was 243), `all_p_values` 988 p-values (was 976), and `stat_effect_size` looks at 290 tests (was 288). Of these p-values, 14 stand in the notes below tables (was 5), which metacheck now reads from GROBID's files. At least 6 of these 14 only explain significance stars (`* p < .05`) and are not the result of a test. Without the table notes, `all_p_values` finds 974 p-values (was 971).
+- This release also replaces `metapsych-2026-12-24`, which holds the same GROBID files read with metacheck 0.6.1.25. The numbers above compare with `metapsych-2026-11-18`.
 
 ```
 python convert_tei.py <PDF folder> <TEI folder> --grobid http://localhost:8070
