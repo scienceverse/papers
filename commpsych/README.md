@@ -45,3 +45,7 @@ Rscript read_xml.R --manifest commpsych/manifest.csv --xml ../commpsych_corpus/x
 PubMed Central has every article of the journal (Crossref lists 47, 129, 198 and 155 articles for 2023-2026; PMC 47, 129, 198 and 167, counting by a slightly different date).
 
 - **Reading.** All 513 files were read, all are valid against metacheck's paper format, and each gives its own DOI. The median article has 9988 words, 32 sections and 69 references.
+
+## Read again on 2026-12-25
+
+Release `commpsych-2026-12-25` replaces `commpsych-2026-12-21`. The XML files are the same; they were read again with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), which made `commpsych_xml.rds` (513 papers). Where this README names another version of metacheck, it is that of the earlier releases.
