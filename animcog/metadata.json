@@ -12,7 +12,7 @@
   ],
   "dc:description": "A corpus of 257 open-access articles published in Animal Cognition, each as full-text XML (JATS) from PubMed Central, with the metacheck paperlist read from it",
   "dc:publisher": "scienceverse/papers (GitHub)",
-  "dc:date": "2026-12-21",
+  "dc:date": "2026-12-25",
   "dc:type": "Dataset",
   "dc:format": [
     "text/xml",
@@ -30,7 +30,7 @@
   "dc:provenance": {
     "xml_source": "PubMed Central",
     "build_script": "pmc_build.R",
-    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.2), via read_xml.R",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.32, commit ab63aa0a), via read_xml.R",
     "download_date": "2026-12-21"
   }
 }

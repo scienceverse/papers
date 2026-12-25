@@ -45,3 +45,7 @@ Rscript read_xml.R --manifest animcog/manifest.csv --xml ../animcog_corpus/xml -
 **Earlier years.** Animal Cognition was a subscription journal until 2023. PubMed Central has only some of its earlier articles (the open-access ones and authors' manuscripts: from 0 to 64 a year in 2002-2023, of 18-146 published), and the Springer Nature Open Access API gives only the open-access ones. The subscription articles' XML is available only under a separate text-mining agreement with Springer Nature. So the corpus starts in 2024, when PubMed Central has every article (85 of 85 in 2024, 109 of 109 in 2025).
 
 - **Reading.** All 257 files were read, all are valid against metacheck's paper format, and each gives its own DOI. The median article has 8105 words, 22 sections and 60 references.
+
+## Read again on 2026-12-25
+
+Release `animcog-2026-12-25` replaces `animcog-2026-12-21`. The XML files are the same; they were read again with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), which made `animcog_xml.rds` (257 papers). Where this README names another version of metacheck, it is that of the earlier releases.
