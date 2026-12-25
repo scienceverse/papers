@@ -12,6 +12,7 @@ A stratified sample of 496 articles published in *i-Perception* between
 | `build.R` | Fully reproducible build script |
 | `pdf/iperc.<id>.pdf` | Original PDF files (496 files) |
 | `iperc.rds` | Compiled metacheck paperlist, read from GROBID's conversion of the PDFs (GitHub Release asset) |
+| `iperc_tei.zip` | GROBID 0.9.1's conversion of each PDF (TEI XML), `<paper id>.xml` (496 files, GitHub Release asset) |
 | `iperc_xml.zip` | The publisher's full-text XML (JATS), `iperc.<id>.xml` (496 files, GitHub Release asset) |
 | `iperc_xml.rds` | metacheck paperlist read from the publisher's XML (GitHub Release asset) |
 | `iperc_xml_read.csv` | One row per XML file: whether metacheck read it, and counts of what it found (GitHub Release asset) |
@@ -104,6 +105,23 @@ The files were read with metacheck 0.5.1.6's `read()` by `read_xml.R` (in the ro
 ```
 Rscript build_xml.R iperc --out <folder>
 Rscript read_xml.R --manifest <folder>/iperc/read_manifest.csv --xml <folder>/iperc/jats --out <folder>/iperc --name iperc_xml
+```
+
+## Converted again on 2026-12-23
+
+Release `iperc-2026-12-25` replaces `iperc-2026-06-21`. All 496 PDFs were converted again with GROBID 0.9.1 (Docker image `grobid/grobid:0.9.1-crf`, without deep learning models) by `convert_tei.py`, from the original PDFs. On 2026-12-25, GROBID's files were read with metacheck 0.6.1.32 (branch dev, commit ab63aa0a) by `read_xml.R` (in the root of this repository), and `finalize_rds.R` made `iperc.rds`. Where this README describes another conversion of the PDFs, it is that of the earlier releases.
+
+- `iperc_tei.zip` holds GROBID's file (TEI XML) of each paper, named `<paper id>.xml`. After a change in metacheck, the papers can be read again from these files, without converting the PDFs again.
+- The DOI of every paper is that of `manifest.csv`; GROBID found another one or none in 4 papers. The title is that of `manifest.csv` in 2 papers where GROBID found none or a wrong one.
+- All papers are valid against metacheck's paper format. Reading `iperc.rds` needs metacheck 0.5.1 or later.
+- Compared with the previous `iperc.rds`, both checked with metacheck 0.6.1.32: `stat_check` finds 3,178 t- and F-tests (was 647), `all_p_values` 7,813 p-values (was 4,383), and `stat_effect_size` looks at 3,568 tests (was 836). Of these p-values, 125 stand in the notes below tables (was 6), which metacheck now reads from GROBID's files. At least 87 of these 125 only explain significance stars (`* p < .05`) and are not the result of a test. Without the table notes, `all_p_values` finds 7,688 p-values (was 4,377). 5 p-values of the previous `iperc.rds`, in 3 papers, also in the publisher's XML, are no longer found, as the passage is missing from GROBID 0.9.1's file or written differently there: 5 in tables or legends, 0 elsewhere (running text, abstract). The version read from the publisher's XML has these passages.
+- The XML files are the same as in the earlier releases, and were read again with metacheck 0.6.1.32: `iperc_xml.rds` (496 papers), `iperc_xml_publisher.rds` (494 papers). `papers_load("iperc")` loads the XML version from metacheck 0.6.1.22 on; `papers_load("iperc", version = "grobid")` loads `iperc.rds`.
+- **Most statistical tests of this journal were missing from the earlier releases, and are now read.** Analyses of the test statistics or p-values in earlier releases of `iperc.rds` should be repeated with this one. In the PDFs of *i-Perception*, the equals sign is stored in a way that GROBID reads as `¼`, so `F(1, 28) = 43.21` arrived as `F(1, 28) ¼ 43.21` and was not recognised as a test. The earlier `iperc.rds` had 12,807 of these signs, in 304 papers; metacheck now puts the equals sign back. For the 496 papers that also have the publisher's XML, in which the signs are correct, `stat_check` finds 3,260 tests in the XML. The earlier `iperc.rds` had 612 of these (19%), and this one has 3,135 (96%). Of the 3,178 tests found in this `iperc.rds`, 99% are the same in the XML.
+
+```
+python convert_tei.py <PDF folder> <TEI folder> --grobid http://localhost:8070
+Rscript read_xml.R --manifest <manifest with one TEI file per row> --xml <TEI folder> --out <folder> --name iperc
+Rscript finalize_rds.R <folder>/iperc.rds <previous iperc.rds> iperc/manifest.csv <new iperc.rds>
 ```
 
 ## Loading in R
