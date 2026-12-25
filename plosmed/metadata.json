@@ -12,7 +12,7 @@
   ],
   "dc:description": "A stratified random sample of 1,000 open-access articles published in PLOS Medicine (2016-2025, 100 per year), converted to metacheck paperlist objects for validation of AI and text-mining tools. DOIs were verified against the original CrossRef sample rather than relying solely on GROBID's header extraction, which was unreliable for a small number of articles.",
   "dc:publisher": "scienceverse/papers (GitHub)",
-  "dc:date": "2026-06-19",
+  "dc:date": "2026-12-25",
   "dc:type": "Dataset",
   "dc:format": [
     "application/pdf",
@@ -30,12 +30,12 @@
   "dc:rights": "CC-BY 4.0 or CC0, depending on the article (https://creativecommons.org/licenses/by/4.0/, https://creativecommons.org/publicdomain/zero/1.0/)",
   "dc:provenance": {
     "pdf_source": "Unpaywall API, with PLOS direct-download fallback",
-    "conversion_tool": "GROBID 0.9",
-    "conversion_endpoint": "https://grobid.work.abed.cloud",
-    "paperlist_tool": "metacheck::grobid_to_bibr()",
+    "conversion_tool": "GROBID 0.9.1 (grobid/grobid:0.9.1-crf)",
+    "conversion_endpoint": "local Docker container, convert_tei.py",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.32, commit ab63aa0a), via read_xml.R and finalize_rds.R",
     "doi_matching": "Verified against original CrossRef sample DOI (2026-06-19)",
     "sampling": "Stratified random sample, 100 articles/year, seed 20260618",
-    "conversion_date": "2026-06-19",
+    "conversion_date": "2026-12-23",
     "publisher_xml_source": "1,000 come from PubMed Central (the XML that PLOS deposited there, obtained through NCBI's E-utilities); 1,000 of 1,000 papers",
     "publisher_xml_paperlist_tool": "metacheck 0.5.1.6 read(), read_xml.R",
     "publisher_xml_date": "2026-12-03"
