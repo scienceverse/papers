@@ -13,7 +13,7 @@
   ],
   "dc:description": "A complete corpus of 855 open-access articles published in Judgment and Decision Making (2006-2022), converted to metacheck paperlist objects for validation of AI and text-mining tools. DOIs were matched via CrossRef title search and manual verification for pre-2008 papers not indexed in CrossRef.",
   "dc:publisher": "scienceverse/papers (GitHub)",
-  "dc:date": "2026-06-17",
+  "dc:date": "2026-12-25",
   "dc:type": "Dataset",
   "dc:format": [
     "application/pdf",
@@ -31,10 +31,10 @@
   "dc:rights": "CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
   "dc:provenance": {
     "pdf_source": "https://jbaron.org/journal/ (scraped)",
-    "conversion_tool": "GROBID 0.8",
-    "conversion_endpoint": "https://grobid.hti.ieis.tue.nl",
-    "paperlist_tool": "metacheck::grobid_to_bibr()",
+    "conversion_tool": "GROBID 0.9.1 (grobid/grobid:0.9.1-crf)",
+    "conversion_endpoint": "local Docker container, convert_tei.py",
+    "paperlist_tool": "metacheck::read() (metacheck 0.6.1.32, commit ab63aa0a), via read_xml.R and finalize_rds.R",
     "doi_matching": "CrossRef title search + manual verification (2026-06-17)",
-    "conversion_date": "2026-06-17"
+    "conversion_date": "2026-12-23"
   }
 }
